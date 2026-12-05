@@ -26,6 +26,13 @@ class Mode(str, Enum):
     ENFORCE = "enforce"
 
 
+def _plain_ocpp(message: Envelope):
+    try:
+        return Reason.ACCEPTED, "plain OCPP 1.6 (unauthenticated)", message.call.validate()
+    except MessageError as exc:
+        return Reason.INVALID_MESSAGE, str(exc), None
+
+
 class SecureCsms:
     def __init__(
         self,
@@ -35,7 +42,7 @@ class SecureCsms:
         mode: Mode | str = Mode.ENFORCE,
         ttl_seconds: int = DEFAULT_TTL_SECONDS,
         max_skew_seconds: int = DEFAULT_MAX_SKEW_SECONDS,
-        legacy_algorithm: str = "md5",
+        legacy_algorithm: str | None = "md5",
     ) -> None:
         if (
             type(ttl_seconds) is not int
@@ -44,7 +51,7 @@ class SecureCsms:
             or max_skew_seconds < 0
         ):
             raise ValueError("TTL must be positive and skew non-negative integers")
-        if legacy_algorithm not in CHECKSUMS:
+        if legacy_algorithm is not None and legacy_algorithm not in CHECKSUMS:
             raise ValueError("unknown legacy algorithm")
         self.keyring, self.store, self.clock = keyring, store, clock or SystemClock()
         self.mode = Mode(mode)
@@ -125,7 +132,10 @@ class SecureCsms:
                     "unsigned message forbidden by durable charger policy",
                     legacy=True,
                 )
-            reason, detail, checked = check_integrity(message, self.legacy_algorithm)
+            if self.legacy_algorithm is None:  # plain OCPP 1.6 charger: no vendor checksum exists
+                reason, detail, checked = _plain_ocpp(message)
+            else:
+                reason, detail, checked = check_integrity(message, self.legacy_algorithm)
             facts = None
             if checked is not None:
                 reason, detail, facts = billing.apply(self.store, "securecharge", checked, cp, now)

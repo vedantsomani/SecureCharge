@@ -1,0 +1,28 @@
+# 2026-12-03T02:03:11+05:30 on Raspberry Pi 4 Model B Rev 1.4
+============================================================================================
+PROBLEM STATEMENT #18 - every claim re-derived now
+============================================================================================
+[PASS] Core crypto                   MD5, SHA-1, SHA-256, SHA3-256 implemented from the standards match hashlib
+                                     evidence: MD5 ok, SHA-1 ok, SHA-256 ok, SHA3-256 ok
+[PASS] Core crypto                   Published pair collides in MD5 only
+                                     evidence: MD5 79054025255fb1a26e4bc422aef54eb4
+[PASS] Core crypto                   Secret-prefix MAC extends for MD5/SHA-1/SHA-256, not SHA3-256
+                                     evidence: tariff 1200 -> 1 paise/kWh with a keyless tag; SHA3 capacity 512 bits hidden
+[PASS] Targeted collision (OCPP 1.6) Chosen readings under one pinned MD5 in schema-valid SignedData
+                                     evidence: ₹150.00 vs ₹1.20
+[PASS] Targeted collision (firmware) Legacy MD5 manifest installs a twin image with a different calibration
+                                     evidence: 12.5 kWh reported as 100 Wh
+[PASS] SHA-3 upgrade                 SHA3-256 pinning, SC2 MAC and signed manifest reject the substitutions
+                                     evidence: SC2 BAD_TAG; bootloader DIGEST_MISMATCH
+[PASS] Collision risk analysis       SHA3-256 closes more inventory rows than SHA-256; recomputation rows need a key
+                                     evidence: 6 of 9 rows closed by SHA3-256 alone
+[PASS] Backward compatible           Unmodified OCPP 1.6 CSMS still bills SC2-DT traffic correctly
+                                     evidence: DataTransfer answered UnknownVendorId; CALL unchanged
+[PASS] Backward compatible           Upgraded CSMS authenticates SC2-DT and still serves legacy chargers in migration mode
+                                     evidence: durable enrollment then blocks unsigned fallback
+[PASS] Backward compatible           Edited, stripped and replayed SC2-DT traffic is rejected
+                                     evidence: BAD_TAG / MISSING_SECURITY / REPLAY
+[PASS] Backward compatible           An independent OCPP 1.6 library accepts every protected CALL over a real WebSocket
+                                     evidence: Mobility House `ocpp` strict schema validation, subprotocol ocpp1.6
+
+11/11 claims hold.

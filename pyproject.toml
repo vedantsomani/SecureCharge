@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "securecharge"
-version = "2.1.0"
+version = "2.2.0"
 description = "MD5-to-SHA-3 integrity migration for legacy EV charging (OCPP 1.6)"
 requires-python = ">=3.11"
 readme = "README.md"

@@ -1,0 +1,29 @@
+# Installed by deploy/pi/install.sh. Settings live in /etc/securecharge/securecharge.env.
+# Read-only research dashboard. It has no login: bind it to 127.0.0.1 on untrusted networks.
+[Unit]
+Description=SecureCharge dashboard (Streamlit)
+After=network-online.target securecharge-backend.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=securecharge
+Group=securecharge
+EnvironmentFile=/etc/securecharge/securecharge.env
+WorkingDirectory=/opt/securecharge
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HOME=/var/lib/securecharge-dashboard
+ExecStart=/opt/securecharge/.venv/bin/python -m streamlit run dashboard.py --server.address ${SC_DASHBOARD_ADDRESS} --server.port ${SC_DASHBOARD_PORT} --server.headless true --browser.gatherUsageStats false
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+StateDirectory=securecharge securecharge-dashboard
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+UMask=0077
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

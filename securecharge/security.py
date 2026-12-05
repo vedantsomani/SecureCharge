@@ -97,6 +97,11 @@ def _checked(sc: Any) -> dict[str, Any]:
     return dict(sc)
 
 
+def well_formed(sc: Any) -> dict[str, Any]:
+    """Structural check of an SC2 security object (types, hex lengths, ids); no MAC check."""
+    return _checked(sc)
+
+
 def verify(call: Envelope, keyring: Keyring, charge_point_id: str = "CP-01") -> dict[str, Any]:
     sc = _checked(call.security)
     if sc["v"] != SC_VERSION:

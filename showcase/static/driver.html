@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>SecureCharge - Driver</title>
+<style>
+  :root { --bg:#f3f6f9; --card:#fff; --text:#0f1b2d; --muted:#5f6f84; --line:#e3e9f0; --brand:#0f766e; --brand-2:#14b8a6;
+    --green:#16a34a; --amber:#d97706; --red:#dc2626; --blue:#2563eb; font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; }
+  * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--text); }
+  .bar { background:linear-gradient(135deg,var(--brand),#0b4f4a); color:#fff; padding:18px 20px 22px; }
+  .bar .row { display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px; }
+  .bar svg { width:28px; height:28px; } .bar small { display:block; opacity:.8; font-weight:500; font-size:13px; margin-top:2px; }
+  main { max-width:480px; margin:-12px auto 0; padding:0 14px 40px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:12px; box-shadow:0 2px 10px rgba(15,27,45,.04); }
+  .cp { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .cp h2 { margin:0; font-size:20px; } .cp p { margin:4px 0 0; color:var(--muted); font-size:13.5px; }
+  .pill { white-space:nowrap; padding:5px 10px; border-radius:99px; font-size:12.5px; font-weight:700; }
+  .pill.green { background:#dcfce7; color:#166534; } .pill.gray { background:#eef2f6; color:#475569; } .pill.blue { background:#dbeafe; color:#1e40af; } .pill.red { background:#fee2e2; color:#991b1b; }
+  .ev { margin-top:14px; display:flex; align-items:center; gap:12px; padding:12px; background:#f6fafb; border-radius:12px; font-size:14px; }
+  .battery { flex:1; height:10px; border-radius:99px; background:#e2e8f0; overflow:hidden; } .battery i { display:block; height:100%; background:linear-gradient(90deg,var(--green),var(--brand-2)); }
+  .tariff { display:flex; justify-content:space-between; font-size:14px; color:var(--muted); margin-top:12px; } .tariff b { color:var(--text); }
+  h3 { margin:0 0 10px; font-size:15px; }
+  .chips { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .chip { border:1.5px solid var(--line); background:#fff; border-radius:12px; padding:12px 0; font-weight:700; font-size:15px; cursor:pointer; }
+  .chip.on { border-color:var(--brand); background:#ecfdf5; color:var(--brand); }
+  .est { color:var(--muted); font-size:13px; margin-top:10px; }
+  .btn { width:100%; border:0; border-radius:14px; padding:16px; font-size:16.5px; font-weight:700; cursor:pointer; margin-top:14px; }
+  .btn.primary { background:var(--brand); color:#fff; } .btn.danger { background:#fff; color:var(--red); border:1.5px solid #fecaca; }
+  .btn:disabled { background:#cbd5e1; color:#fff; cursor:default; }
+  .note { color:var(--muted); font-size:12.5px; line-height:1.5; margin-top:10px; }
+  .hint { color:var(--amber); font-size:13px; margin-top:8px; font-weight:600; min-height:18px; }
+  .big { font-size:46px; font-weight:800; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .stat { background:#f6fafb; border-radius:12px; padding:12px; } .stat b { display:block; font-size:20px; font-variant-numeric:tabular-nums; } .stat span { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+  .progress { height:10px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin-top:6px; } .progress i { display:block; height:100%; background:var(--brand); transition:width .5s; }
+  .center { text-align:center; } .spin { width:56px; height:56px; border-radius:50%; border:5px solid #e2e8f0; border-top-color:var(--brand); animation:s 1s linear infinite; margin:10px auto 14px; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  .inv { width:100%; border-collapse:collapse; font-size:14.5px; } .inv td { padding:7px 0; border-bottom:1px dashed var(--line); } .inv td:last-child { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+  .inv tr.total td { font-size:17px; border-bottom:0; padding-top:10px; }
+  .badge { display:flex; gap:8px; align-items:flex-start; padding:10px 12px; border-radius:12px; font-size:13px; margin-top:12px; line-height:1.45; }
+  .badge.ok { background:#ecfdf5; color:#065f46; } .badge.warn { background:#fef2f2; color:#991b1b; } .badge svg { width:18px; height:18px; flex:none; margin-top:1px; }
+  .sim { text-align:center; font-size:11.5px; color:var(--muted); margin-top:18px; }
+</style>
+</head>
+<body>
+<div class="bar"><div class="row">
+  <svg viewBox="0 0 24 24" fill="none"><rect x="1" y="1" width="22" height="22" rx="7" fill="rgba(255,255,255,.15)"/><path d="M13.5 3.5 6.5 13h5l-1 7.5 7-9.5h-5l1-7.5Z" fill="#fff"/></svg>
+  <div>SecureCharge<small id="subtitle">Scan, pay, charge</small></div></div></div>
+<main id="app"><div class="card center"><div class="spin"></div>Loading...</div></main>
+<div class="sim">Demonstration app. Payments use the simulated DemoPay wallet; no real money moves.</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const inr = (p) => '₹' + (p / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const kwh = (wh) => (wh / 1000).toFixed(2);
+const ICON = {
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg>',
+};
+const parts = location.pathname.split('/').filter(Boolean);
+let amount = 20000, timer = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+  return r.json();
+}
+
+function statusPill(c) {
+  if (!c.online) return '<span class="pill red">Offline</span>';
+  return { preparing: '<span class="pill green">Vehicle connected</span>', available: '<span class="pill gray">Waiting for vehicle</span>',
+    charging: '<span class="pill blue">Charging</span>', authorizing: '<span class="pill blue">Starting</span>',
+    stopping: '<span class="pill blue">Finishing</span>' }[c.state] || '<span class="pill gray">Busy</span>';
+}
+
+function chargerCard(c) {
+  const ev = c.ev || {};
+  return `<div class="card"><div class="cp"><div><h2>${c.cp} &middot; Connector 1</h2><p>CCS2 &middot; DC ${c.charger_kw} kW &middot; ${c.mode === 'secure' ? 'SecureCharge protected' : 'legacy link'}</p></div>${statusPill(c)}</div>
+    ${ev.plugged ? `<div class="ev"><span>${ev.name}</span><div class="battery"><i style="width:${ev.soc_pct}%"></i></div><b>${Math.round(ev.soc_pct)}%</b></div>` : ''}
+    <div class="tariff"><span>Tariff</span><span><b>${inr(c.tariff_paise)}</b> / kWh + ${c.gst_pct}% GST</span></div></div>`;
+}
+
+async function chargerView(cp) {
+  const c = await api('/api/charger/' + cp);
+  const ready = c.online && c.state === 'preparing';
+  const net = amount / (1 + c.gst_pct / 100), kwhEst = net / c.tariff_paise;
+  const ev = c.ev || {};
+  const socGain = ev.capacity_kwh ? Math.min(100 - ev.soc_pct, (kwhEst / ev.capacity_kwh) * 100) : null;
+  $('#subtitle').textContent = 'Charger ' + cp;
+  $('#app').innerHTML = chargerCard(c) + `
+    <div class="card"><h3>How much would you like to charge?</h3>
+      <div class="chips">${[10000, 20000, 50000, 100000].map((a) => `<button class="chip ${a === amount ? 'on' : ''}" data-a="${a}">${inr(a).replace('.00', '')}</button>`).join('')}</div>
+      <div class="est">About <b>${kwhEst.toFixed(1)} kWh</b>${socGain !== null ? ` &middot; about +${Math.round(socGain)}% battery` : ''}. The charger stops by itself when this amount is used.</div>
+      <button class="btn primary" id="pay" ${ready ? '' : 'disabled'}>Pay ${inr(amount)} with DemoPay</button>
+      <div class="hint" id="hint">${ready ? '' : (c.online ? (c.state === 'available' ? 'Plug in your vehicle to continue.' : 'The charger is busy.') : 'Charger offline.')}</div>
+      <div class="note">A hold of ${inr(amount)} is placed on your wallet. You pay only for the energy you use plus GST; the rest is released as soon as charging ends.</div></div>`;
+  document.querySelectorAll('.chip').forEach((b) => { b.onclick = () => { amount = +b.dataset.a; chargerView(cp); }; });
+  $('#pay').onclick = async () => {
+    $('#pay').disabled = true;
+    const r = await api('/api/orders', { cp, amount_paise: amount });
+    if (r.ok) location.href = '/pay/' + r.order; else { $('#hint').textContent = r.error; $('#pay').disabled = false; }
+  };
+}
+
+function invoice(o, c) {
+  const secure = o.mode === 'secure';
+  const short = o.charger_energy_wh && o.billed_energy_wh !== null && o.billed_energy_wh < o.charger_energy_wh * 0.5;
+  return `<div class="card"><h3>Tax invoice &middot; ${o.id}</h3>
+    <div class="big">${inr(o.captured_paise)}</div><div class="note" style="margin-top:0">paid for session #${o.transaction_id} at ${o.cp}</div>
+    <table class="inv" style="margin-top:12px">
+      <tr><td>Energy billed</td><td>${kwh(o.billed_energy_wh)} kWh</td></tr>
+      <tr><td>Energy charge @ ${inr(c.tariff_paise)}/kWh</td><td>${inr(o.billed_paise)}</td></tr>
+      <tr><td>GST ${c.gst_pct}%</td><td>${inr(o.gst_paise)}</td></tr>
+      <tr><td>Hold placed</td><td>${inr(o.amount_paise)}</td></tr>
+      <tr><td>Released to your wallet</td><td>${inr(o.released_paise)}</td></tr>
+      <tr><td>DemoPay reference</td><td>${o.payment_ref}</td></tr>
+      <tr class="total"><td>Total paid</td><td>${inr(o.captured_paise)}</td></tr></table>
+    ${secure ? `<div class="badge ok">${ICON.shield}<span>Every message of this session was authenticated end to end with HMAC-SHA3-256 (SecureCharge).</span></div>`
+      : `<div class="badge warn">${ICON.warn}<span>This charger used a legacy MD5 link: the operator cannot prove the bill was not altered in transit.</span></div>`}
+    ${short ? `<div class="badge warn">${ICON.warn}<span>The charger delivered ${kwh(o.charger_energy_wh)} kWh but the operator billed ${kwh(o.billed_energy_wh)} kWh: the bill was changed on the way.</span></div>` : ''}
+    <button class="btn primary" onclick="location.href='/c/${o.cp}'">Done</button></div>`;
+}
+
+async function sessionView(id) {
+  const r = await api('/api/orders/' + id);
+  if (!r.ok) { $('#app').innerHTML = `<div class="card">${r.error}</div>`; return; }
+  const o = r.order, live = r.live, c = r.charger;
+  $('#subtitle').textContent = 'Payment ' + o.id;
+  let html = '';
+  if (o.status === 'authorized') {
+    html = `<div class="card center"><div class="spin"></div><h3>Hold of ${inr(o.amount_paise)} placed</h3><div class="note">Starting the charger. Keep the cable connected.</div></div>`;
+  } else if (o.status === 'charging' && live) {
+    const ev = live.ev || {}, pct = Math.min(100, (live.total_paise / o.amount_paise) * 100);
+    html = chargerCard(c) + `<div class="card"><h3>Charging &middot; session #${live.transaction_id}</h3>
+      <div class="big">${kwh(live.energy_wh)} <span style="font-size:20px">kWh</span></div>
+      <div class="grid"><div class="stat"><b>${inr(live.total_paise)}</b><span>Cost incl. GST</span></div><div class="stat"><b>${(ev.power_kw || 0).toFixed(1)} kW</b><span>Power</span></div>
+        <div class="stat"><b>${Math.round(ev.soc_pct || 0)}%</b><span>Battery</span></div><div class="stat"><b>${inr(o.amount_paise - live.total_paise)}</b><span>Prepaid left</span></div></div>
+      <div class="note">Prepaid used</div><div class="progress"><i style="width:${pct}%"></i></div>
+      <button class="btn danger" id="stop">Stop charging</button></div>`;
+  } else if (o.status === 'charging' || o.status === 'settling') {
+    html = `<div class="card center"><div class="spin"></div><h3>${o.status === 'settling' ? 'Finalising your bill' : 'Charging'}</h3><div class="note">${o.note || ''}</div></div>`;
+  } else if (o.status === 'settled') {
+    html = invoice(o, c); clearInterval(timer);
+  } else {
+    html = `<div class="card"><h3>${o.status === 'declined' ? 'Payment declined' : o.status === 'created' ? 'Payment not completed' : 'Hold released'}</h3>
+      <div class="note">${o.note || ''}</div><button class="btn primary" onclick="location.href='/c/${o.cp}'">Back to charger</button></div>`;
+    if (o.status !== 'created') clearInterval(timer);
+  }
+  $('#app').innerHTML = html;
+  const stop = $('#stop');
+  if (stop) stop.onclick = async () => { stop.disabled = true; stop.textContent = 'Stopping...'; await api('/api/orders/' + id + '/stop', {}); };
+}
+
+if (parts[0] === 'c') { chargerView(parts[1]); timer = setInterval(() => chargerView(parts[1]), 2000); }
+else if (parts[0] === 's') { sessionView(parts[1]); timer = setInterval(() => sessionView(parts[1]), 1000); }
+</script>
+</body>
+</html>

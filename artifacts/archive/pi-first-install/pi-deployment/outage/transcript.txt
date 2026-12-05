@@ -1,0 +1,24 @@
+SecureCharge backend-outage demo on a real Raspberry Pi 4 Model B Rev 1.4 (8 GB),
+Debian 13 (trixie), Python 3.13.5, installed with deploy/pi/install.sh (standalone, no GPIO).
+Procedure: docs/RASPBERRY_PI.md section 6 steps 1-4, scripted over SSH on 2026-12-03 (IST).
+The charger is the charger-demo simulator; no real charger or meter is involved.
+This is a service outage (systemctl stop), not a power cut. The power-cut step is still open.
+
+02:01:03 bills before: 0  journal events before: 2
+02:01:09 session started; stopping the backend
+02:01:09 backend: inactive
+02:01:39 during outage: bills 0; gateway: active; demo still waiting: yes
+02:01:39 backend restarted: active
+02:01:41 charger-demo exit=0
+02:01:43 bills after: 1  journal events after: 6
+last bill: securecharge|CP-01|1|12500|15000      (system, charger, transaction, Wh, paise)
+
+gateway log during the outage (5 retries):
+upstream unavailable (OSError); request remains in custody
+
+custody audit:
+Verified 6 custody events; 0 pending requests.
+Anchor exported. Retain it independently of the Pi to detect journal rollback.
+
+Files: outage-demo.json (charger-demo output; retry_response_identical = true),
+anchor-001.json (journal id, sequence and head hash; no key material).

@@ -58,6 +58,8 @@ _REQUIRED_FIELDS: dict[str, dict[str, str]] = {
     "MeterValues": {"connectorId": "connector", "meterValue": "metervalue"},
     "Heartbeat": {},
     "BootNotification": {"chargePointVendor": "shortstr", "chargePointModel": "shortstr"},
+    # The standard OCPP 1.6 vendor-extension message; carries SC2-DT tags (securecharge.inband).
+    "DataTransfer": {"vendorId": "vendorid"},
 }
 BILLABLE_ACTIONS = ("StartTransaction", "StopTransaction")
 
@@ -99,6 +101,9 @@ def _validate_field(kind: str, name: str, value: Any) -> None:
     elif kind == "shortstr":
         if not isinstance(value, str) or not 1 <= len(value) <= 50:
             raise MessageError(f"{name} must be a 1-50 char string")
+    elif kind == "vendorid":
+        if not isinstance(value, str) or not 1 <= len(value) <= 255:
+            raise MessageError(f"{name} must be a 1-255 char string")
     elif kind == "metervalue":
         if not isinstance(value, list) or not value:
             raise MessageError(f"{name} must be a non-empty list")

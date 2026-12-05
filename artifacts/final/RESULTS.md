@@ -1,12 +1,12 @@
 # Measured research results
 
 Hardware class: **host-desktop-or-server**. Board: unavailable.
-Python 3.14.7; Windows-11-10.0.26200-SP0. Measurement time: 2026-10-03T02:44:13.491162+00:00.
+Python 3.14.7; Windows-11-10.0.26300-SP0. Measurement time: 2026-12-02T20:48:49.073486+00:00.
 
 200 observations per configuration; seed 18. Pipeline storage: SQLite WAL file.
-Start request median **1.795 ms**, p95 **2.290 ms**. Stop is outside this timer.
+Start request median **1.642 ms**, p95 **2.079 ms**. Stop is outside this timer.
 Envelope adds **282 bytes** for this start message.
-Python allocation peak for an additional start+stop: 11197 bytes (not RSS/firmware RAM).
+Python allocation peak for an additional start+stop: 11200 bytes (not RSS/firmware RAM).
 
 All four unkeyed checksum baselines permit recomputation forgery. The collision
 substitution uses an unchanged pinned MD5 of decoded MVR-128 records. Both OCPP

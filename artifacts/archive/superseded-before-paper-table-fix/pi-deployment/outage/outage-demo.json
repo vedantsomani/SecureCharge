@@ -1,0 +1,34 @@
+CSMS confirmed StartTransaction; disconnect backend now to demonstrate recovery.
+{
+  "charger": "CP-01",
+  "start": [
+    3,
+    "a9888f5b7c3f446e-start",
+    {
+      "idTagInfo": {
+        "status": "Accepted"
+      },
+      "transactionId": 2
+    }
+  ],
+  "stop": [
+    3,
+    "a9888f5b7c3f446e-stop",
+    {
+      "idTagInfo": {
+        "status": "Accepted"
+      }
+    }
+  ],
+  "retry": [
+    3,
+    "a9888f5b7c3f446e-stop",
+    {
+      "idTagInfo": {
+        "status": "Accepted"
+      }
+    }
+  ],
+  "retry_response_identical": true,
+  "physical_energy_measured": false
+}

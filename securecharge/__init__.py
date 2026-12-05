@@ -7,4 +7,4 @@ Research prototype with strict OCPP 1.6 schemas, SC2 outer transport,
 real localhost WebSockets and a Raspberry Pi gateway deployment profile.
 """
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"

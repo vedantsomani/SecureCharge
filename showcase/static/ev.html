@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EV simulator - vehicle at CP-01</title>
+<style>
+  :root { --bg:#060a12; --panel:#0d1422; --line:#1c2638; --text:#e6edf7; --muted:#8696ad; --blue:#38bdf8; --green:#22c55e; --amber:#f59e0b;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; }
+  * { box-sizing:border-box; } body { margin:0; background:radial-gradient(circle at 70% -10%, #0f2540, var(--bg) 55%); color:var(--text); min-height:100vh; }
+  header { padding:20px 26px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); }
+  header b { font-size:18px; letter-spacing:.3px; } header span { color:var(--muted); font-size:13px; }
+  main { max-width:980px; margin:0 auto; padding:22px; display:grid; grid-template-columns:1.3fr 1fr; gap:18px; }
+  @media (max-width:820px) { main { grid-template-columns:1fr; } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:20px; }
+  h2 { margin:0 0 14px; font-size:13px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+  .status { font-size:22px; font-weight:700; margin-bottom:16px; } .status small { display:block; color:var(--muted); font-size:14px; font-weight:500; margin-top:4px; }
+  .battery { position:relative; height:120px; border:4px solid #2a3850; border-radius:22px; padding:8px; margin-right:18px; }
+  .battery:after { content:""; position:absolute; right:-18px; top:38px; width:12px; height:36px; border-radius:0 8px 8px 0; background:#2a3850; }
+  .fill { height:100%; border-radius:12px; background:linear-gradient(90deg,#16a34a,#22c55e 60%,#a3e635); transition:width .5s; position:relative; overflow:hidden; }
+  .fill.low { background:linear-gradient(90deg,#b91c1c,#f97316); }
+  .fill.charging:after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent); animation:sweep 1.6s linear infinite; }
+  @keyframes sweep { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
+  .target { position:absolute; top:-6px; bottom:-6px; width:3px; background:var(--blue); border-radius:2px; }
+  .pct { position:absolute; inset:0; display:grid; place-items:center; font-size:44px; font-weight:800; text-shadow:0 2px 12px rgba(0,0,0,.6); font-variant-numeric:tabular-nums; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:20px; }
+  .stat { background:#0a101b; border:1px solid var(--line); border-radius:14px; padding:12px; } .stat b { display:block; font-size:22px; font-variant-numeric:tabular-nums; } .stat span { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+  .plug { width:100%; margin-top:18px; border:0; border-radius:16px; padding:18px; font-size:18px; font-weight:700; cursor:pointer; }
+  .plug.in { background:linear-gradient(180deg,#38bdf8,#0284c7); color:#03131f; } .plug.out { background:#1e293b; color:var(--text); border:1px solid #334155; }
+  .models { display:grid; gap:8px; }
+  .model { text-align:left; border:1.5px solid var(--line); background:#0a101b; color:var(--text); border-radius:14px; padding:12px 14px; cursor:pointer; font-size:14.5px; }
+  .model small { display:block; color:var(--muted); font-size:12.5px; margin-top:2px; } .model.on { border-color:var(--blue); background:rgba(56,189,248,.08); }
+  .model:disabled { opacity:.5; cursor:default; }
+  label { display:block; margin-top:18px; font-size:14px; } label span { float:right; color:var(--blue); font-weight:700; }
+  input[type=range] { width:100%; margin-top:10px; accent-color:var(--blue); }
+  .note { color:var(--muted); font-size:12.5px; line-height:1.5; margin-top:16px; }
+  .err { color:#fca5a5; font-size:13px; min-height:18px; margin-top:8px; }
+</style>
+</head>
+<body>
+<header><div><b>EV simulator</b><br><span>The vehicle connected to charger CP-01, connector 1</span></div><span id="clock"></span></header>
+<main>
+  <section>
+    <h2>Vehicle</h2>
+    <div class="status" id="status">...</div>
+    <div class="battery"><div class="fill" id="fill"></div><div class="target" id="tgt"></div><div class="pct" id="pct"></div></div>
+    <div class="stats"><div class="stat"><b id="kw">0.0</b><span>kW in</span></div><div class="stat"><b id="range">0</b><span>km range</span></div><div class="stat"><b id="added">0.00</b><span>kWh added</span></div></div>
+    <button class="plug" id="plug"></button><div class="err" id="err"></div>
+  </section>
+  <section>
+    <h2>Setup</h2>
+    <div class="models" id="models"></div>
+    <label>Battery on arrival <span id="socv"></span><input type="range" id="soc" min="5" max="95" step="1"></label>
+    <label>Stop charging at <span id="tgtv"></span><input type="range" id="target" min="50" max="100" step="5"></label>
+    <div class="note">The car decides how much power it takes: up to its own limit, tapering above 80 % like a real battery. Unplugging during a session ends it with reason EVDisconnected.</div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const SPECS = { hatch: '30 kWh · up to 30 kW', suv: '45 kWh · up to 50 kW', sedan: '72 kWh · up to 50 kW' };
+let s = null, dragging = false;
+const post = (body) => fetch('/api/ev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
+
+function render() {
+  const ev = s.ev, charging = s.state === 'charging', idle = ['available', 'preparing', 'done', 'error'].includes(s.state);
+  const text = !ev.plugged ? ['Not connected', 'Plug in the cable to start.']
+    : charging ? [`Charging at ${ev.power_kw.toFixed(1)} kW`, ev.soc_pct > 80 ? 'Above 80 %: the battery is tapering the power.' : 'Fast charging.']
+    : s.state === 'preparing' ? ['Connected', 'Waiting for the driver to tap a card or pay in the app.']
+    : s.state === 'done' ? ['Charging complete', 'You can unplug the cable.']
+    : ['Connected', s.state];
+  $('status').innerHTML = `${text[0]}<small>${text[1]}</small>`;
+  $('fill').style.width = ev.soc_pct + '%';
+  $('fill').className = 'fill' + (ev.soc_pct < 20 ? ' low' : '') + (charging ? ' charging' : '');
+  $('tgt').style.left = `calc(8px + ${ev.target_pct}% * 0.97)`;
+  $('pct').textContent = Math.floor(ev.soc_pct) + '%';
+  $('kw').textContent = (charging ? ev.power_kw : 0).toFixed(1);
+  $('range').textContent = ev.range_km;
+  $('added').textContent = s.session ? (s.session.energy_wh / 1000).toFixed(2) : s.receipt ? (s.receipt.energy_wh / 1000).toFixed(2) : '0.00';
+  $('plug').className = 'plug ' + (ev.plugged ? 'out' : 'in');
+  $('plug').textContent = ev.plugged ? 'Unplug the cable' : 'Plug in the cable';
+  $('models').innerHTML = Object.entries(s.vehicles).map(([k, name]) => `<button class="model ${k === ev.model ? 'on' : ''}" data-m="${k}" ${idle ? '' : 'disabled'}>${name}<small>${SPECS[k]}</small></button>`).join('');
+  document.querySelectorAll('.model').forEach((b) => { b.onclick = () => post({ action: 'model', model: b.dataset.m }).then(tick); });
+  if (!dragging) { $('soc').value = Math.round(ev.soc_pct); $('target').value = ev.target_pct; }
+  $('soc').disabled = !idle;
+  $('socv').textContent = $('soc').value + '%'; $('tgtv').textContent = $('target').value + '%';
+  $('clock').textContent = new Date().toLocaleTimeString();
+}
+async function tick() { try { s = await (await fetch('/api/state', { cache: 'no-store' })).json(); render(); } catch (e) {} }
+setInterval(tick, 500); tick();
+$('plug').onclick = async () => { const r = await post({ action: s.ev.plugged ? 'unplug' : 'plug' }); $('err').textContent = r.ok ? '' : r.error; tick(); };
+for (const [id, action] of [['soc', 'soc'], ['target', 'target']]) {
+  $(id).oninput = () => { dragging = true; $(id === 'soc' ? 'socv' : 'tgtv').textContent = $(id).value + '%'; };
+  $(id).onchange = async () => { await post({ action, value: +$(id).value }); dragging = false; tick(); };
+}
+</script>
+</body>
+</html>

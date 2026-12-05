@@ -8,7 +8,9 @@ from pathlib import Path
 from .security import CP_RE
 
 
-def create_lab_pki(out: str | Path, charger: str = "CP-01", hostname: str = "localhost") -> dict[str, str]:
+def create_lab_pki(
+    out: str | Path, charger: str = "CP-01", hostname: str = "localhost", *, days: int = 7
+) -> dict[str, str]:
     from cryptography import x509
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import ec
@@ -16,6 +18,12 @@ def create_lab_pki(out: str | Path, charger: str = "CP-01", hostname: str = "loc
 
     if not CP_RE.fullmatch(charger):
         raise ValueError("invalid charger identity")
+    if type(days) is not int or not 1 <= days <= 365:
+        raise ValueError("certificate lifetime must be 1-365 days")
+    try:
+        host_san = x509.IPAddress(ipaddress.ip_address(hostname))
+    except ValueError:
+        host_san = x509.DNSName(hostname)
     path = Path(out)
     path.mkdir(parents=True, exist_ok=False)
     if os.name != "nt":
@@ -30,7 +38,7 @@ def create_lab_pki(out: str | Path, charger: str = "CP-01", hostname: str = "loc
         .public_key(ca_key.public_key())
         .serial_number(x509.random_serial_number())
         .not_valid_before(now - timedelta(minutes=5))
-        .not_valid_after(now + timedelta(days=30))
+        .not_valid_after(now + timedelta(days=max(30, days + 1)))
         .add_extension(x509.BasicConstraints(ca=True, path_length=0), True)
         .add_extension(x509.KeyUsage(False, False, False, False, False, True, True, None, None), True)
         .add_extension(x509.SubjectKeyIdentifier.from_public_key(ca_key.public_key()), False)
@@ -58,7 +66,9 @@ def create_lab_pki(out: str | Path, charger: str = "CP-01", hostname: str = "loc
         san = (
             [x509.UniformResourceIdentifier("urn:securecharge:charger:" + charger)]
             if client
-            else [x509.DNSName(hostname), x509.DNSName("localhost"), x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]
+            else list(
+                dict.fromkeys([host_san, x509.DNSName("localhost"), x509.IPAddress(ipaddress.ip_address("127.0.0.1"))])
+            )
         )
         leaf = (
             x509.CertificateBuilder()
@@ -67,7 +77,7 @@ def create_lab_pki(out: str | Path, charger: str = "CP-01", hostname: str = "loc
             .public_key(key.public_key())
             .serial_number(x509.random_serial_number())
             .not_valid_before(now - timedelta(minutes=5))
-            .not_valid_after(now + timedelta(days=7))
+            .not_valid_after(now + timedelta(days=days))
             .add_extension(x509.BasicConstraints(ca=False, path_length=None), True)
             .add_extension(x509.SubjectAlternativeName(san), False)
             .add_extension(

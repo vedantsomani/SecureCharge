@@ -18,9 +18,9 @@
     "not OCPP certification"
   ],
   "environment": {
-    "measured_at_utc": "2026-10-03T02:44:31.373420+00:00",
+    "measured_at_utc": "2026-12-02T20:49:07.236398+00:00",
     "python": "3.14.7",
-    "platform": "Windows-11-10.0.26200-SP0",
+    "platform": "Windows-11-10.0.26300-SP0",
     "machine": "AMD64",
     "processor": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
     "board_model": "unavailable",
@@ -28,17 +28,17 @@
     "sqlite": "3.50.4",
     "packages": {
       "ocpp": "2.1.0",
-      "jsonschema": "4.25.1",
-      "websockets": "15.0.1",
-      "cryptography": "48.0.1",
+      "jsonschema": "4.26.0",
+      "websockets": "16.1.1",
+      "cryptography": "50.0.2",
       "matplotlib": "3.11.2",
       "numpy": "2.5.3",
-      "streamlit": "1.65.0",
+      "streamlit": "1.64.0",
       "pandas": "2.3.3",
       "pytest": "9.1.1",
       "hypothesis": "6.168.3",
-      "reportlab": "5.0.1",
-      "pymupdf": "1.28.2"
+      "reportlab": "not-installed",
+      "pymupdf": "not-installed"
     },
     "hardware_class": "host-desktop-or-server"
   }

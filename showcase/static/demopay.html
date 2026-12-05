@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4338ca">
+<title>DemoPay - simulated checkout</title>
+<style>
+  :root { --ink:#1e1b4b; --muted:#6b6b8a; --brand:#4338ca; --line:#e4e4f0; font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; }
+  * { box-sizing:border-box; } body { margin:0; background:#f4f3ff; color:var(--ink); }
+  .sim { background:#fef3c7; color:#92400e; text-align:center; font-size:12.5px; font-weight:700; padding:8px; letter-spacing:.3px; }
+  header { padding:22px 20px 14px; display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; color:var(--brand); }
+  header span { width:34px; height:34px; border-radius:10px; background:var(--brand); color:#fff; display:grid; place-items:center; font-size:16px; }
+  main { max-width:440px; margin:0 auto; padding:0 16px 40px; }
+  .card { background:#fff; border-radius:20px; padding:22px; border:1px solid var(--line); box-shadow:0 8px 30px rgba(67,56,202,.08); }
+  .merchant { color:var(--muted); font-size:14px; } .merchant b { color:var(--ink); }
+  .amount { font-size:44px; font-weight:800; letter-spacing:-1px; margin:8px 0 2px; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:8px 12px; font-size:14px; margin:18px 0 0; } dt { color:var(--muted); } dd { margin:0; text-align:right; font-weight:600; }
+  .wallet { display:flex; justify-content:space-between; align-items:center; margin-top:18px; padding:14px; border-radius:14px; background:#f6f5ff; border:1.5px solid #c7d2fe; font-size:14px; }
+  .btn { width:100%; border:0; border-radius:14px; padding:16px; font-size:16.5px; font-weight:700; cursor:pointer; margin-top:12px; }
+  .approve { background:var(--brand); color:#fff; } .decline { background:#fff; color:var(--muted); border:1.5px solid var(--line); }
+  .note { font-size:12.5px; color:var(--muted); line-height:1.5; margin-top:14px; }
+  .state { text-align:center; padding:26px 0 8px; } .state h2 { margin:12px 0 6px; } .state p { color:var(--muted); margin:0; }
+  .spin { width:64px; height:64px; border-radius:50%; border:6px solid #e0e7ff; border-top-color:var(--brand); animation:s 1s linear infinite; margin:0 auto; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  .ok { width:72px; height:72px; border-radius:50%; background:#dcfce7; display:grid; place-items:center; margin:0 auto; }
+  .ok svg { width:40px; height:40px; }
+</style>
+</head>
+<body>
+<div class="sim">SIMULATED PAYMENT &middot; DEMO WALLET &middot; NO REAL MONEY MOVES</div>
+<header><span>D</span>DemoPay</header>
+<main><div class="card" id="card"><div class="state"><div class="spin"></div></div></div>
+  <div class="note">DemoPay is a fictional wallet built for the SecureCharge classroom showcase. It never asks for card numbers, UPI PINs or passwords.</div></main>
+<script>
+const id = location.pathname.split('/').pop();
+const inr = (p) => '₹' + (p / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const card = document.getElementById('card');
+const post = (path) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then((r) => r.json());
+
+async function load() {
+  const r = await (await fetch('/api/orders/' + id, { cache: 'no-store' })).json();
+  if (!r.ok) { card.innerHTML = '<div class="state"><h2>Unknown payment</h2></div>'; return; }
+  const o = r.order;
+  if (o.status !== 'created') { location.replace('/s/' + id); return; }
+  card.innerHTML = `<div class="merchant">Pay <b>SecureCharge Charging (demo merchant)</b></div>
+    <div class="amount">${inr(o.amount_paise)}</div><div class="merchant">Pre-authorisation hold &middot; you are charged only what you use</div>
+    <dl><dt>Order</dt><dd>${o.id}</dd><dt>Charger</dt><dd>${o.cp}, connector 1</dd><dt>Type</dt><dd>Hold, captured after charging</dd></dl>
+    <div class="wallet"><span>DemoPay wallet</span><b>${inr(500000)}</b></div>
+    <button class="btn approve" id="approve">Approve hold of ${inr(o.amount_paise)}</button>
+    <button class="btn decline" id="decline">Decline</button>`;
+  document.getElementById('approve').onclick = async () => {
+    card.innerHTML = '<div class="state"><div class="spin"></div><h2>Processing</h2><p>Placing the hold...</p></div>';
+    await new Promise((ok) => setTimeout(ok, 1200));
+    const res = await post('/api/orders/' + id + '/approve');
+    if (!res.ok) { card.innerHTML = `<div class="state"><h2>Payment failed</h2><p>${res.error}</p></div>`; return; }
+    const again = await (await fetch('/api/orders/' + id, { cache: 'no-store' })).json();
+    card.innerHTML = `<div class="state"><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.6"><path d="m5 12 5 5 9-10"/></svg></div>
+      <h2>Hold placed</h2><p>${inr(again.order.amount_paise)} &middot; ref ${again.order.payment_ref}</p><p style="margin-top:8px">Returning to SecureCharge...</p></div>`;
+    setTimeout(() => location.replace('/s/' + id), 1600);
+  };
+  document.getElementById('decline').onclick = async () => { await post('/api/orders/' + id + '/decline'); location.replace('/c/' + o.cp); };
+}
+load();
+</script>
+</body>
+</html>

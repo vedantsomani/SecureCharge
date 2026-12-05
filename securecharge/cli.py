@@ -4,8 +4,16 @@ Commands:
     demo        run every attack scenario, old system vs new, side by side
     collision   show the published MD5 collision pair and what each hash says
     benchmark   compare hash / MAC speed (MD5, SHA-1, SHA-256, SHA3-256, HMAC)
-    risk        print the MD5/SHA-1 collision risk analysis
+    risk        print the MD5/SHA-1 collision risk analysis and feasibility matrix
+    ps-check    re-run every problem-statement experiment and print PASS/FAIL
+    hash-lab    MD5/SHA-1/SHA-256/Keccak from the standards: internals, avalanche
+    length-extension  why H(secret || m) breaks for MD5/SHA-1/SHA-256 but not SHA3-256
+    targeted    chosen meter readings under one pinned MD5 (published pair + suffix)
+    firmware    one MD5 manifest, two firmware calibrations; signed SHA3-256 fix
+    compat      SC2-DT in-band DataTransfer compatibility matrix (--interop: real WebSockets)
     all         collision, demo, risk (skips the slower benchmark)
+    serve       run the gateway or backend service (Raspberry Pi deployment)
+    selftest    check an installed gateway/backend pair end to end
 """
 
 from __future__ import annotations
@@ -103,6 +111,49 @@ def cmd_risk(_: argparse.Namespace) -> int:
     return 0
 
 
+def _print(text: str) -> int:
+    print(text)
+    return 0
+
+
+def cmd_hash_lab(_: argparse.Namespace) -> int:
+    from .walkthrough import hash_lab_text
+
+    return _print(hash_lab_text())
+
+
+def cmd_length_extension(_: argparse.Namespace) -> int:
+    from .walkthrough import length_extension_text
+
+    return _print(length_extension_text())
+
+
+def cmd_targeted(_: argparse.Namespace) -> int:
+    from .walkthrough import targeted_text
+
+    return _print(targeted_text())
+
+
+def cmd_firmware(_: argparse.Namespace) -> int:
+    from .walkthrough import firmware_text
+
+    return _print(firmware_text())
+
+
+def cmd_compat(args: argparse.Namespace) -> int:
+    from .walkthrough import compat_text
+
+    return _print(compat_text(interop_run=args.interop))
+
+
+def cmd_ps_check(args: argparse.Namespace) -> int:
+    from .walkthrough import ps_check_text
+
+    text, ok = ps_check_text(include_network=not args.offline)
+    print(text)
+    return 0 if ok else 1
+
+
 def cmd_all(args: argparse.Namespace) -> int:
     cmd_collision(args)
     print("\n")
@@ -133,7 +184,8 @@ def build_parser() -> argparse.ArgumentParser:
     pki = sub.add_parser("lab-pki", help="generate a short-lived PRIVATE LAB CA and pilot certificates")
     pki.add_argument("--out", type=Path, required=True)
     pki.add_argument("--charger", default="CP-01")
-    pki.add_argument("--hostname", default="localhost")
+    pki.add_argument("--hostname", default="localhost", help="backend DNS name or IP address")
+    pki.add_argument("--days", type=int, default=7, help="leaf certificate lifetime (1-365 days)")
     pki.set_defaults(func=cmd_pki)
     audit = sub.add_parser("blackbox-audit", help="verify custody chain and optionally an external anchor")
     audit.add_argument("--keys", type=Path, required=True)
@@ -178,7 +230,32 @@ def build_parser() -> argparse.ArgumentParser:
     service.add_argument("--capacity", type=int, default=5000)
     service.add_argument("--max-connections", type=int, default=16)
     service.add_argument("--response-timeout", type=float, default=20)
+    service.add_argument("--indicator", default="", help="Pi GPIO status lights, e.g. ok=17,alert=27,wait=22")
     service.set_defaults(func=cmd_serve)
+    check = sub.add_parser("selftest", help="check an installed gateway/backend pair end to end")
+    check.add_argument("--keys", type=Path, required=True)
+    check.add_argument("--backend", default="wss://localhost:9000")
+    check.add_argument("--gateway", help="also send a Heartbeat through this gateway, e.g. ws://127.0.0.1:9001")
+    check.add_argument("--charger", default="CP-01")
+    check.add_argument("--ca")
+    check.add_argument("--client-cert")
+    check.add_argument("--client-key")
+    check.set_defaults(func=cmd_selftest)
+    lights = sub.add_parser("lights", help="light each Pi GPIO status LED in turn to check wiring")
+    lights.add_argument("--indicator", required=True, help="e.g. ok=17,alert=27,wait=22")
+    lights.set_defaults(func=cmd_lights)
+    check_ps = sub.add_parser("ps-check", help="re-run every problem-statement experiment; PASS/FAIL per claim")
+    check_ps.add_argument("--offline", action="store_true", help="skip the localhost WebSocket interop check")
+    check_ps.set_defaults(func=cmd_ps_check)
+    sub.add_parser("hash-lab", help="from-scratch MD5/SHA-1/SHA-256/Keccak internals").set_defaults(func=cmd_hash_lab)
+    sub.add_parser("length-extension", help="secret-prefix MAC extension by hash").set_defaults(
+        func=cmd_length_extension
+    )
+    sub.add_parser("targeted", help="chosen readings under one pinned MD5").set_defaults(func=cmd_targeted)
+    sub.add_parser("firmware", help="MD5 vs signed SHA3-256 firmware manifest").set_defaults(func=cmd_firmware)
+    compat = sub.add_parser("compat", help="SC2-DT in-band compatibility matrix")
+    compat.add_argument("--interop", action="store_true", help="also run the third-party OCPP library over WebSockets")
+    compat.set_defaults(func=cmd_compat)
     allp = sub.add_parser("all", help="collision + demo + risk")
     allp.add_argument("--write", type=Path, help=argparse.SUPPRESS)
     allp.set_defaults(func=cmd_all)
@@ -223,9 +300,10 @@ def cmd_pilot(args: argparse.Namespace) -> int:
 def cmd_pki(args: argparse.Namespace) -> int:
     from .pki import create_lab_pki
 
-    create_lab_pki(args.out, args.charger, args.hostname)
+    create_lab_pki(args.out, args.charger, args.hostname, days=args.days)
     print(
-        f"PRIVATE LAB certificates created at {args.out}; keep ca-key.pem offline. Leaf certificates expire in 7 days."
+        f"PRIVATE LAB certificates created at {args.out}; keep ca-key.pem offline. "
+        f"Leaf certificates expire in {args.days} days."
     )
     return 0
 
@@ -302,11 +380,47 @@ def cmd_keygen(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_selftest(args: argparse.Namespace) -> int:
+    import asyncio
+    from .selftest import run_selftest
+
+    report = asyncio.run(
+        run_selftest(
+            keyring=load_keyring(args.keys),
+            backend=args.backend,
+            gateway=args.gateway,
+            cp=args.charger,
+            ca=args.ca,
+            cert=args.client_cert,
+            key=args.client_key,
+        )
+    )
+    print(f"SecureCharge self-test for {report['charger']} against {report['backend']}")
+    for check in report["checks"]:
+        print(f"  [{'PASS' if check['passed'] else 'FAIL'}] {check['check']:<20} {check['detail']}")
+    print("All checks passed." if report["passed"] else "Self-test FAILED.")
+    return 0 if report["passed"] else 1
+
+
+def cmd_lights(args: argparse.Namespace) -> int:
+    from .indicator import from_spec
+
+    indicator = from_spec(args.indicator)
+    try:
+        for name in indicator.self_check():
+            print(f"lit {name}")
+    finally:
+        indicator.close()
+    return 0
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
     import asyncio
+    from .indicator import from_spec
     from .network import run_service
 
     ring = load_keyring(args.keys)
+    indicator = from_spec(args.indicator)
     asyncio.run(
         run_service(
             args.role,
@@ -325,6 +439,7 @@ def cmd_serve(args: argparse.Namespace) -> int:
             capacity=args.capacity,
             max_connections=args.max_connections,
             response_timeout=args.response_timeout,
+            indicator=indicator,
         )
     )
     return 0

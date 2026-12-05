@@ -15,8 +15,30 @@ flowchart LR
 
 The standard parser never sees an outer envelope, `legacy`, `security`, or
 `customData`. Compatibility is tested against independently supplied OCPP 1.6
-schemas in mobilityhouse/ocpp 2.1.0. Five actions are supported; this is not a
+schemas in mobilityhouse/ocpp 2.1.0. Five business actions are supported; this is not a
 complete CSMS or OCPP certification.
+
+### Two carriers for one tag
+
+The same SC2 tag can travel two ways. The **outer envelope** (above) adds no round
+trip but needs an adapter in front of the CSMS parser. **SC2-DT** (`inband.py`)
+needs no CSMS change at all: the gateway sends the tag as a standard OCPP 1.6
+`DataTransfer`, then the unchanged CALL.
+
+```text
+gateway -> CSMS  [2,"7f3a..","DataTransfer",{"vendorId":"org.securecharge","messageId":"SC2Tag",
+                  "data":"{\"for\":\"msg-0002\",\"v\":\"SC2\",\"kid\":..,\"ts\":..,\"nonce\":..,\"cp\":..,\"tag\":..}"}]
+CSMS -> gateway  [3,"7f3a..",{"status":"Accepted" | "UnknownVendorId"}]
+gateway -> CSMS  [2,"msg-0002","StopTransaction",{...unchanged...}]
+```
+
+An unmodified CSMS answers `UnknownVendorId` (the OCPP 1.6 rule) and processes the
+CALL normally. `InbandCsms` holds the tag, keyed by charger and the named uniqueId
+(bounded, oldest evicted), and when the CALL arrives hands `SecureCsms` exactly the
+envelope the outer carrier would have produced. Verification, enrollment, replay
+and billing are therefore one code path. The DataTransfer reply means "received",
+never "verified". `interop.py` runs the carrier against the third-party `ocpp`
+library's CSMS over real WebSockets (`compat --interop`).
 
 ## Message contract
 
@@ -98,6 +120,24 @@ legacy MD5 input is the decoded record, not JSON. Counter interpretation at offs
 accepts both. SC2 covers the full OCPP representation and rejects substitution.
 This is a synthetic vendor-format experiment; real vendor adoption is unverified.
 
+`targeted.py` (MVR-2) and `firmware.py` (FWC-1) append a common suffix to the
+published blocks. MD5's chaining values are already equal after block 2
+(`hashlab.collision_chaining_trace`), so the digests stay equal, while byte 19
+bit 7 selects which of two suffix values the parser uses. Whoever prepares the
+pair picks both values: INR 150.00 vs INR 1.20 for meter records, gain 1.000 vs
+0.008 for firmware calibration. Pinned SHA3-256, SC2 and the Ed25519-signed
+SHA3-256 manifest each reject the twin. The risk condition is general: a parser
+whose output depends on bytes fixed before the digest is pinned.
+
+## Crypto core
+
+`hashlab.py` implements MD5, SHA-1, SHA-256 (Merkle-Damgard, chaining value and
+padding exposed) and Keccak-f[1600] (SHA3-256/512, SHAKE, raw Keccak-256) from the
+standards; it is for analysis only and never on the security path. `length_extension.py`
+uses it to show secret-prefix tags extend for the three Merkle-Damgard hashes
+and not for SHA3-256. `riskanalysis.py` turns the inventory into a computed
+capability-by-hash feasibility matrix.
+
 ## Pi custody and mutual-TLS deployment
 
 The deployed gateway appends a sealed `queued` event before its worker forwards
@@ -129,6 +169,10 @@ complement each other; this is not full OCPP security-profile certification.
 `blackbox`, `resilience`: authenticated custody, durable forwarding and receipt recovery.
 `pilot`, `charger`: fault experiment and separate-service charger simulator.
 `collision`, `collision_lab`, `scenarios`, `research`: collision evidence and experiments.
+`targeted`, `firmware`: chosen-value substitution in meter records and firmware manifests.
+`hashlab`, `length_extension`, `riskanalysis`: hash internals, extension analysis, feasibility matrix.
+`inband`, `interop`: SC2-DT DataTransfer carrier, compatibility matrix, third-party interop.
+`walkthrough`: text reports and the `ps-check` claim verifier.
 `dashboard.py`: interactive inspection and fleet migration simulator.
 
 Deployment/session-ID lifecycle, complete PKI operations, sustained/full-journal

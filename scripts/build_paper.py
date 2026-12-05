@@ -63,6 +63,141 @@ def measured_values(results: dict, validation: Path, results_dir: Path) -> dict[
     return {k: str(v) for k, v in values.items()}
 
 
+def deterministic_values() -> dict[str, str]:
+    """Values of the seed-free, deterministic experiments; tests enforce each one."""
+    import sys
+
+    sys.path.insert(0, str(ROOT))
+    from securecharge import firmware, inband, length_extension, riskanalysis, targeted
+
+    t, fw = targeted.run(), firmware.run()
+    if not (t.md5_pinned_accepts_both and t.sc2_substitution_reason == "BAD_TAG" and fw.legacy_installs_substituted):
+        raise ValueError("targeted experiments no longer support the manuscript")
+    ext = {r.algorithm: r for r in length_extension.report()}
+    if [ext[h].forged_tag_verifies for h in ("MD5", "SHA-1", "SHA-256", "SHA3-256")] != [True, True, True, False]:
+        raise ValueError("length-extension result changed")
+    rows = riskanalysis.matrix()
+    sizes = inband.overhead_bytes()
+    compat = inband.compatibility_matrix()
+    return {
+        "targeted_md5": t.pinned_md5,
+        "targeted_bytes": str(t.record_bytes),
+        "targeted_honest_wh": str(t.honest_stop_wh - t.meter_start_wh),
+        "targeted_forged_wh": str(t.substituted_stop_wh - t.meter_start_wh),
+        "targeted_honest_bill": f"{t.honest_bill_paise / 100:.2f}",
+        "targeted_forged_bill": f"{t.substituted_bill_paise / 100:.2f}",
+        "selector_bits": str(t.candidate_selector_bits),
+        "fw_bytes": str(fw.image_bytes),
+        "fw_gain": f"{fw.substituted_gain_ppm / 1e6:.3f}",
+        "fw_reported_wh": str(fw.substituted_reported_wh),
+        "fw_secure": fw.secure_substituted,
+        "fw_rollback": fw.secure_replayed_old_version,
+        "matrix_rows": str(len(rows)),
+        "matrix_sha3": str(sum(r.fixed_by_hash_swap for r in rows)),
+        "matrix_sha256": str(sum(r.cells["SHA-256"][0] == riskanalysis.INFEASIBLE for r in rows)),
+        "dt_bytes": str(sizes["sc2_dt_carrier"]),
+        "stop_bytes": str(sizes["plain_call"]),
+        "stop_envelope_bytes": str(sizes["sc2_envelope"]),
+        "compat_cases": str(len(compat)),
+    }
+
+
+def pi_values(artifacts: Path, desktop: dict) -> dict[str, str]:
+    """Run-level summaries of the independent Raspberry Pi runs; refuses anything not measured on a Pi."""
+    import statistics
+
+    runs = sorted(artifacts.glob("pi-run-*/results.json"))
+    if len(runs) < 3:
+        raise ValueError("the manuscript reports at least three independent Raspberry Pi runs")
+    data = [json.loads(p.read_text(encoding="utf-8")) for p in runs]
+    if any(r["environment"]["hardware_class"] != "raspberry-pi" for r in data):
+        raise ValueError("a pi-run directory holds measurements that were not taken on a Raspberry Pi")
+    env = data[0]["environment"]
+
+    def ms(ns: float) -> str:
+        return f"{ns / 1e6:.3f}"
+
+    def us(ns: float) -> str:
+        return f"{ns / 1e3:.1f}"
+
+    def hash_ns(result: dict, algorithm: str, size: int) -> float:
+        return next(
+            h["median_ns"] for h in result["hash_summary"] if (h["algorithm"], h["size_bytes"]) == (algorithm, size)
+        )
+
+    def pi_hash(algorithm: str, size: int) -> float:
+        return statistics.median(hash_ns(r, algorithm, size) for r in data)
+
+    totals = [r["pipeline_summary"]["total_ns"] for r in data]
+    medians = [t["median_ns"] for t in totals]
+    run_rows = [
+        f"| {path.parent.name} | {ms(r['pipeline_summary']['total_ns']['median_ns'])} | "
+        f"{ms(r['pipeline_summary']['total_ns']['p95_ns'])} | {ms(r['pipeline_summary']['backend_ns']['median_ns'])} | "
+        f"{us(r['pipeline_summary']['gateway_ns']['median_ns'])} | {us(hash_ns(r, 'HMAC-SHA3-256', 256))} |"
+        for path, r in zip(runs, data)
+    ]
+    hash_rows = []
+    for algorithm in ("MD5", "SHA-1", "SHA-256", "SHA3-256", "HMAC-SHA-256", "HMAC-SHA3-256"):
+        pi, host = pi_hash(algorithm, 4096), hash_ns(desktop, algorithm, 4096)
+        hash_rows.append(
+            f"| {algorithm} | {us(host)} | {host / hash_ns(desktop, 'SHA-256', 4096):.2f} | "
+            f"{us(pi)} | {pi / pi_hash('SHA-256', 4096):.2f} |"
+        )
+    conditions = (artifacts / "pi-deployment/conditions.txt").read_text(encoding="utf-8")
+    temps = [float(t) for t in re.findall(r"temp=([0-9.]+)'C", conditions)]
+    flags = set(re.findall(r"throttled=(0x[0-9a-fA-F]+)", conditions))
+    if len(temps) != 2 * len(runs) or not flags:
+        raise ValueError("artifacts/pi-deployment/conditions.txt does not record every run")
+    outage = (artifacts / "pi-deployment/outage/transcript.txt").read_text(encoding="utf-8")
+    demo = json.loads(
+        (artifacts / "pi-deployment/outage/outage-demo.json").read_text(encoding="utf-8").split("\n", 1)[1]
+    )
+    bills = re.search(r"bills added by this session: (\d+)", outage)
+    events = re.search(r"Verified (\d+) custody events; 0 pending", outage)
+    retries = len(re.findall(r"request remains in custody", outage))
+    if not (bills and events and demo["retry_response_identical"] is True):
+        raise ValueError("the Pi outage transcript does not support the manuscript")
+    selftest = (artifacts / "pi-deployment/selftest.txt").read_text(encoding="utf-8")
+    passed = len(re.findall(r"\[PASS\]", selftest))
+    if "All checks passed." not in selftest or "[FAIL]" in selftest:
+        raise ValueError("the recorded Pi self-test did not pass")
+    values = {
+        "pi_board": env["board_model"],
+        "pi_python": env["python"],
+        "pi_openssl": env["openssl"],
+        "pi_platform": env["platform"],
+        "pi_runs": str(len(runs)),
+        "pi_samples": str(data[0]["methods"]["samples"]),
+        "pi_median_ms": ms(statistics.median(medians)),
+        "pi_median_low_ms": ms(min(medians)),
+        "pi_median_high_ms": ms(max(medians)),
+        "pi_backend_ms": ms(statistics.median(r["pipeline_summary"]["backend_ns"]["median_ns"] for r in data)),
+        "pi_hmac_sha3_us": us(pi_hash("HMAC-SHA3-256", 256)),
+        "pi_sha3_ratio": f"{pi_hash('SHA3-256', 4096) / pi_hash('SHA-256', 4096):.2f}",
+        "host_sha3_ratio": f"{hash_ns(desktop, 'SHA3-256', 4096) / hash_ns(desktop, 'SHA-256', 4096):.2f}",
+        "pi_temp_min": f"{min(temps):.1f}",
+        "pi_temp_max": f"{max(temps):.1f}",
+        "pi_throttled": ", ".join(sorted(flags)),
+        "pi_run_rows": "\n".join(run_rows),
+        "pi_hash_rows": "\n".join(hash_rows),
+        "pi_selftest_checks": str(passed),
+        "pi_outage_bills": bills.group(1),
+        "pi_outage_events": events.group(1),
+        "pi_outage_retries": str(retries),
+    }
+    validation = artifacts / "pi-validation.xml"
+    if validation.exists():
+        suite = ET.parse(validation).getroot()
+        suite = suite.find("testsuite") if suite.tag == "testsuites" else suite
+        counts = {k: int(suite.attrib.get(k, "0")) for k in ("tests", "failures", "errors", "skipped")}
+        if counts["failures"] or counts["errors"]:
+            raise ValueError("the Pi test run recorded failures")
+        values["pi_tests"] = f"{counts['tests']} tests passed on the board ({counts['skipped']} skipped)"
+    else:
+        values["pi_tests"] = "the test suite was not run on the board"
+    return values
+
+
 def _inline(text: str) -> str:
     text = html.escape(text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
@@ -151,7 +286,12 @@ def create_pdf(markdown: str, output: Path) -> None:
                 if not all(re.fullmatch(r"[-: ]+", cell) for cell in cells):
                     rows.append([Paragraph(_inline(cell), styles["Cell"]) for cell in cells])
                 index += 1
-            table = Table(rows, colWidths=[doc.width * 0.46, doc.width * 0.54], repeatRows=1, hAlign="LEFT")
+            columns = max(len(row) for row in rows)
+            if any(len(row) != columns for row in rows):
+                raise ValueError(f"table rows have different column counts near line {index}")
+            # Two-column tables keep the original label/value split; wider tables share the page width.
+            widths = [0.46, 0.54] if columns == 2 else [1 / columns] * columns
+            table = Table(rows, colWidths=[doc.width * w for w in widths], repeatRows=1, hAlign="LEFT")
             table.setStyle(
                 TableStyle(
                     [
@@ -179,7 +319,7 @@ def create_pdf(markdown: str, output: Path) -> None:
         canvas.setFont("Helvetica", 8)
         canvas.setFillColor(colors.HexColor("#64748b"))
         canvas.drawString(
-            doc.leftMargin, 0.35 * inch, "SecureCharge | Research prototype / paper draft | revised 6 October 2026"
+            doc.leftMargin, 0.35 * inch, "SecureCharge | Research prototype / paper draft | revised 3 December 2026"
         )
         canvas.drawRightString(8.27 * inch - doc.rightMargin, 0.35 * inch, str(doc.page))
 
@@ -211,6 +351,8 @@ def main() -> int:
             "pilot_date": pilot["environment"]["measured_at_utc"],
         }
     )
+    values.update(deterministic_values())
+    values.update(pi_values(ROOT / "artifacts", json.loads(args.results.read_text(encoding="utf-8"))))
     text = (ROOT / "docs/PAPER_TEMPLATE.md").read_text(encoding="utf-8")
     figure_dir = os.path.relpath(args.results.parent.resolve(), ROOT / "docs").replace("\\", "/")
     text = text.replace("../artifacts/final/", figure_dir + "/")

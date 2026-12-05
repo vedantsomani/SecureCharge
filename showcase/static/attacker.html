@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red-team console - SecureCharge lab</title>
+<style>
+  :root { --bg:#070708; --panel:#101013; --panel-2:#17171c; --line:#26262e; --text:#ececf1; --muted:#8b8b99;
+    --red:#ff3b3b; --red-soft:rgba(255,59,59,.12); --green:#22c55e; --green-soft:rgba(34,197,94,.12); --amber:#fbbf24;
+    font-family: "Segoe UI", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 28px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(90deg, rgba(255,59,59,.10), transparent 60%); }
+  .title { display: flex; gap: 14px; align-items: center; }
+  .title svg { width: 34px; height: 34px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: 3px; font-weight: 800; }
+  h1 + div { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .mono { font-family: Consolas, "Cascadia Mono", monospace; }
+  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; padding: 20px 28px 28px; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+  h2 { margin: 0 0 4px; font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; color: #ff8a8a; }
+  .lead { color: var(--muted); font-size: 13.5px; margin: 0 0 14px; line-height: 1.5; }
+  .relay { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; }
+  .relay code { background: #000; padding: 3px 8px; border-radius: 6px; color: var(--amber); }
+  .pill { padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; letter-spacing: .5px; }
+  .pill.live { background: var(--red-soft); color: var(--red); border: 1px solid rgba(255,59,59,.4); }
+  .pill.idle { background: var(--panel); color: var(--muted); border: 1px solid var(--line); }
+  .switch { display: flex; gap: 12px; align-items: center; margin: 14px 0 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); cursor: pointer; user-select: none; }
+  .switch.on { border-color: rgba(255,59,59,.55); background: var(--red-soft); }
+  .knob { width: 46px; height: 26px; border-radius: 99px; background: #2a2a33; position: relative; flex: none; transition: background .2s; }
+  .knob:after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #d5d5de; transition: left .2s; }
+  .switch.on .knob { background: var(--red); } .switch.on .knob:after { left: 23px; background: #fff; }
+  .switch b { display: block; } .switch small { color: var(--muted); }
+  .feed { height: 430px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: #050506; }
+  .pkt { padding: 9px 12px; border-bottom: 1px solid #16161b; font-size: 12.5px; line-height: 1.45; }
+  .pkt .meta { color: var(--muted); }
+  .pkt .dir { display: inline-block; min-width: 150px; color: #9aa4ff; }
+  .pkt.tampered { background: var(--red-soft); }
+  .badge { display: inline-block; margin: 4px 6px 0 0; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; }
+  .badge.t { background: var(--red); color: #fff; } .badge.x { background: rgba(251,191,36,.15); color: var(--amber); border: 1px solid rgba(251,191,36,.4); }
+  .empty { color: var(--muted); padding: 24px; text-align: center; font-size: 13px; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: var(--panel-2); margin-bottom: 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+  .hashes { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 12.5px; margin-bottom: 12px; background: #050506; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .hashes .eq { color: var(--red); font-weight: 700; } .hashes .ne { color: var(--green); }
+  .buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+  button { border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 700; font-size: 14px; cursor: pointer; letter-spacing: .3px; }
+  button.legacy { background: var(--red); color: #fff; } button.secure { background: #1f2937; color: #e5e7eb; border: 1px solid #374151; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .settings { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; font-size: 13px; }
+  .settings input[type=text] { background: #050506; border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 8px 10px; font-family: Consolas, monospace; font-size: 13px; }
+  .results { display: flex; flex-direction: column; gap: 10px; }
+  .res { border-radius: 12px; padding: 12px 14px; border: 1px solid; }
+  .res.ok { border-color: rgba(255,59,59,.55); background: var(--red-soft); } .res.no { border-color: rgba(34,197,94,.5); background: var(--green-soft); }
+  .res .head { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }
+  .res .verdict { letter-spacing: 1.5px; } .res.ok .verdict { color: var(--red); } .res.no .verdict { color: var(--green); }
+  .res ul { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.55; color: #d4d4dc; }
+  .stolen { display: flex; gap: 8px; align-items: center; }
+  .foot { color: var(--muted); font-size: 12px; padding: 0 28px 24px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#ff3b3b" stroke-width="1.8"><path d="M12 2 3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4Z"/><path d="m9 9 6 6M15 9l-6 6"/></svg>
+    <div><h1>RED TEAM CONSOLE</h1><div>Lab attacker vs. an EV charging operator &middot; authorized classroom demonstration on our own equipment</div></div>
+  </div>
+  <button class="secure" id="clear">Clear</button>
+</header>
+
+<div class="grid">
+  <section>
+    <h2>1 &middot; Man in the middle</h2>
+    <p class="lead">The charger's traffic is routed through this laptop, as a rogue Wi-Fi access point or a
+      compromised router would do. Legacy OCPP 1.6 travels in clear text with an unkeyed MD5 checksum.</p>
+    <div class="relay" id="relay"></div>
+    <div class="switch" id="tamper"><div class="knob"></div><div><b>Rewrite the bill in transit</b>
+      <small>Change meterStop on the way to the operator and recompute the MD5 checksum, so the victim's 12.5 kWh is billed as 0.1 kWh.</small></div></div>
+    <div class="feed mono" id="feed"></div>
+  </section>
+
+  <section>
+    <h2>2 &middot; Direct attacks</h2>
+    <p class="lead">Each attack runs against the <b style="color:#ff8a8a">legacy CSMS</b> and against the
+      <b style="color:#86efac">SecureCharge CSMS</b>. Same attacker, same laptop, same network.</p>
+
+    <div class="card">
+      <h3>Ghost charging session</h3>
+      <p>Pretend to be charger CP-01 and report a 40 kWh session that never happened, billed to a card
+        sniffed on the network (INR 480.00).</p>
+      <div class="buttons"><button class="legacy" data-attack="ghost" data-target="legacy">Attack legacy CSMS</button>
+        <button class="secure" data-attack="ghost" data-target="secure">Attack SecureCharge CSMS</button></div>
+    </div>
+
+    <div class="card">
+      <h3>MD5 collision &middot; swap the sealed meter record</h3>
+      <p>The meter sealed its record and the operator pinned the record's MD5. Editing the record breaks the seal.
+        Swapping in its collision twin does not: same MD5, different reading.</p>
+      <div class="hashes mono" id="hashes"></div>
+      <div class="buttons"><button class="legacy" data-attack="collision" data-target="legacy">Attack legacy CSMS</button>
+        <button class="secure" data-attack="collision" data-target="secure">Attack SecureCharge CSMS</button></div>
+    </div>
+
+    <div class="card">
+      <h3>Attacker capabilities</h3>
+      <div class="settings">
+        <span>Legacy CSMS</span><input type="text" id="legacy" spellcheck="false">
+        <span>SecureCharge CSMS</span><input type="text" id="secure" spellcheck="false">
+        <span>TLS certificate</span>
+        <label class="stolen"><input type="checkbox" id="stolen"> <span id="stolenlabel">Use the charger's stolen TLS certificate</span></label>
+      </div>
+      <div class="buttons" style="margin-top:12px"><button class="secure" id="savecfg">Apply</button></div>
+    </div>
+  </section>
+
+  <section style="grid-column: 1 / -1">
+    <h2>3 &middot; Results</h2>
+    <div class="results" id="results"><div class="empty">No attacks launched yet.</div></div>
+  </section>
+</div>
+<div class="foot">Uses only the published Wang-Yu MD5 collision blocks; no new collisions are computed. Lab formats are synthetic.</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let state = null, editing = false;
+
+async function post(path, body = {}) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return r.json();
+}
+
+function render(s) {
+  state = s;
+  const live = s.relay.connections > 0;
+  $('relay').innerHTML = `<span class="pill ${live ? 'live' : 'idle'}">${live ? 'VICTIM CONNECTED' : 'WAITING FOR VICTIM'}</span>
+    <span>Relay to <code>${esc(s.legacy)}</code></span>
+    <span>Point the charger at <code>${esc(s.relay.address)}</code></span>
+    ${s.seen_tags.length ? `<span class="badge x">cards sniffed: ${s.seen_tags.map(esc).join(', ')}</span>` : ''}`;
+  $('tamper').classList.toggle('on', s.tamper);
+  $('feed').innerHTML = s.intercepted.length ? s.intercepted.map((p) => `
+    <div class="pkt ${p.tampered ? 'tampered' : ''}"><span class="meta">${p.time}</span> <span class="dir">${esc(p.dir)}</span>${esc(p.text)}
+      ${p.tampered ? `<div><span class="badge t">TAMPERED</span>${esc(p.tampered)}</div>` : ''}
+      ${p.exposed ? `<div><span class="badge x">EXPOSED</span>${esc(p.exposed)}</div>` : ''}</div>`).join('')
+    : '<div class="empty">No traffic yet. Point the charger\'s legacy operator address at the relay address above.</div>';
+  const c = s.collision;
+  $('hashes').innerHTML = `<span>MD5 sealed record</span><span>${c.md5_a}</span>
+    <span>MD5 twin record</span><span class="eq">${c.md5_b} &nbsp;IDENTICAL</span>
+    <span>SHA3-256 sealed</span><span>${c.sha3_a}...</span><span>SHA3-256 twin</span><span class="ne">${c.sha3_b}... different</span>
+    <span>Bill</span><span>${c.bill_a} &rarr; <b style="color:#ff8a8a">${c.bill_b}</b> &middot; ${c.differing_bytes} bytes differ</span>`;
+  if (!editing) {
+    $('legacy').value = s.legacy; $('secure').value = s.secure; $('stolen').checked = s.use_stolen;
+    $('stolen').disabled = !s.stolen_available;
+    $('stolenlabel').textContent = s.stolen_available ? "Use the charger's stolen TLS certificate (but not its HMAC key)" : 'No stolen certificate in showcase/stolen/';
+  }
+  $('results').innerHTML = s.results.length ? s.results.map((r) => `
+    <div class="res ${r.success ? 'ok' : 'no'}"><div class="head"><span>${r.time} &middot; ${esc(r.attack)} &rarr; ${esc(r.target)}</span>
+      <span class="verdict">${r.success ? 'COMPROMISED' : 'BLOCKED'}</span></div>
+      <ul class="mono">${r.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')
+    : '<div class="empty">No attacks launched yet.</div>';
+}
+
+async function tick() { try { render(await (await fetch('/api/state', { cache: 'no-store' })).json()); } catch (e) {} }
+setInterval(tick, 700); tick();
+
+$('tamper').onclick = async () => { await post('/api/config', { tamper: !state.tamper }); tick(); };
+$('clear').onclick = async () => { await post('/api/clear'); tick(); };
+['legacy', 'secure'].forEach((id) => { $(id).onfocus = () => { editing = true; }; });
+$('savecfg').onclick = async () => {
+  const r = await post('/api/config', { legacy: $('legacy').value, secure: $('secure').value, use_stolen: $('stolen').checked });
+  editing = false; $('savecfg').textContent = r.ok ? 'Apply' : 'Error: ' + r.error; tick();
+};
+$('stolen').onchange = async () => { await post('/api/config', { use_stolen: $('stolen').checked }); tick(); };
+document.querySelectorAll('button[data-attack]').forEach((b) => {
+  b.onclick = async () => {
+    document.querySelectorAll('button[data-attack]').forEach((x) => { x.disabled = true; });
+    try { await post('/api/' + b.dataset.attack, { target: b.dataset.target }); }
+    finally { document.querySelectorAll('button[data-attack]').forEach((x) => { x.disabled = false; }); tick(); }
+  };
+});
+</script>
+</body>
+</html>

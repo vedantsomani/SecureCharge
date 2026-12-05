@@ -26,19 +26,23 @@ from . import security
 from .deployment import ConnectionPolicy, charger_from_path, listener_context, upstream_context
 from .blackbox import BlackBox, JournalError, QueueFull, RequestConflict
 from .resilience import Forwarder
+from .indicator import Indicator
 
 
 def _cp(socket: Any) -> str:
     return charger_from_path(socket.request.path)
 
 
-def backend_handler(backend: SecureCsms):
+def backend_handler(backend: SecureCsms, indicator: Indicator | None = None):
+    indicator = indicator or Indicator()
+
     async def handle(socket):
         cp = _cp(socket)
         async for wire in socket:
             try:
                 request = Envelope.from_frame(wire)
                 verdict = await asyncio.to_thread(backend.receive, wire, cp)
+                indicator.verdict(verdict.accepted)
                 frame = response_for(request.call, verdict)
                 reply = security.sign_reply(frame, request, backend.keyring, backend.clock.now())
                 await socket.send(canonical_json(reply).decode("ascii"))
@@ -79,7 +83,9 @@ def gateway_handler(gateway: MigrationGateway, backend_url: str, tls: ssl.SSLCon
     return handle
 
 
-def resilient_gateway_handler(forwarder: Forwarder, *, response_timeout=20):
+def resilient_gateway_handler(forwarder: Forwarder, *, response_timeout=20, indicator: Indicator | None = None):
+    indicator = indicator or Indicator()
+
     async def handle(socket):
         cp = _cp(socket)
         async for wire in socket:
@@ -88,6 +94,7 @@ def resilient_gateway_handler(forwarder: Forwarder, *, response_timeout=20):
                 identifier = await asyncio.to_thread(forwarder.journal.enqueue, call, cp)
                 forwarder.wake.set()
                 response = await forwarder.wait_response(identifier, response_timeout)
+                indicator.verdict(response[0] == 3)
                 await socket.send(json.dumps(response))
             except TimeoutError:
                 # Request may already have committed remotely. Never manufacture failure/success.
@@ -180,6 +187,7 @@ async def run_service(
     capacity: int = 5000,
     max_connections: int = 16,
     response_timeout: float = 20,
+    indicator: Indicator | None = None,
 ) -> None:
     if response_timeout <= 0:
         raise ValueError("response timeout must be positive")
@@ -188,14 +196,14 @@ async def run_service(
     journal = worker = None
     if role == "backend":
         store = Store(database)
-        handler = backend_handler(SecureCsms(keyring, store))
+        handler = backend_handler(SecureCsms(keyring, store), indicator)
         protocols = ["securecharge.sc2"]
     else:
         client_tls = upstream_context(upstream, ca, client_cert, client_key)
         store = None
         journal = BlackBox(outbox, keyring, capacity=capacity)
-        forwarder = Forwarder(journal, MigrationGateway(keyring), upstream, client_tls)
-        handler = resilient_gateway_handler(forwarder, response_timeout=response_timeout)
+        forwarder = Forwarder(journal, MigrationGateway(keyring), upstream, client_tls, indicator=indicator)
+        handler = resilient_gateway_handler(forwarder, response_timeout=response_timeout, indicator=indicator)
         protocols = ["ocpp1.6"]
     try:
         async with serve(
@@ -228,3 +236,5 @@ async def run_service(
             journal.close()
         if store:
             store.close()
+        if indicator:
+            indicator.close()

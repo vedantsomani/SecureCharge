@@ -1,5 +1,6 @@
+# Installed by deploy/pi/install.sh. Settings live in /etc/securecharge/securecharge.env.
 [Unit]
-Description=SecureCharge pilot backend adapter
+Description=SecureCharge CSMS security adapter (backend)
 After=network-online.target
 Wants=network-online.target
 
@@ -7,9 +8,10 @@ Wants=network-online.target
 Type=simple
 User=securecharge
 Group=securecharge
+EnvironmentFile=/etc/securecharge/securecharge.env
 WorkingDirectory=/opt/securecharge
-Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=/opt/securecharge/.venv/bin/python -m securecharge serve backend --keys /etc/securecharge/backend.keys.json --host 0.0.0.0 --port 9000 --database /var/lib/securecharge/backend.sqlite --cert /etc/securecharge/backend.pem --tls-key /etc/securecharge/backend-key.pem --client-ca /etc/securecharge/client-ca.pem
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 LG_WD=/tmp
+ExecStart=/opt/securecharge/.venv/bin/python -m securecharge serve backend --keys ${SC_KEYS} --host ${SC_BACKEND_HOST} --port ${SC_BACKEND_PORT} --database /var/lib/securecharge/backend.sqlite --cert ${SC_BACKEND_CERT} --tls-key ${SC_BACKEND_KEY} --client-ca ${SC_CA} --indicator=${SC_BACKEND_INDICATOR}
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true

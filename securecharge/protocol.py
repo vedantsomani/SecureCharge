@@ -44,6 +44,8 @@ def response_for(call: OcppCall, verdict: Verdict) -> list[Any]:
         payload = {"currentTime": iso_timestamp(int(time.time()))}
         if call.action == "BootNotification":
             payload.update(status="Accepted", interval=60)
+    elif call.action == "DataTransfer":
+        payload = {"status": "UnknownVendorId"}  # this CSMS implements no vendor extensions
     else:
         payload = {}
     validate_payload(call.action, payload, response=True)

@@ -1,0 +1,515 @@
+{
+  "artifact_version": "SC2-research-1",
+  "seed": 18,
+  "environment": {
+    "measured_at_utc": "2026-12-02T20:50:13.670452+00:00",
+    "python": "3.13.5",
+    "platform": "Linux-6.18.65+rpt-rpi-v8-aarch64-with-glibc2.41",
+    "machine": "aarch64",
+    "processor": "",
+    "board_model": "Raspberry Pi 4 Model B Rev 1.4",
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026",
+    "sqlite": "3.46.1",
+    "packages": {
+      "ocpp": "2.1.0",
+      "jsonschema": "4.25.1",
+      "websockets": "15.0.1",
+      "cryptography": "48.0.1",
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "streamlit": "1.68.0",
+      "pandas": "2.3.3",
+      "pytest": "not-installed",
+      "hypothesis": "not-installed",
+      "reportlab": "not-installed",
+      "pymupdf": "not-installed"
+    },
+    "hardware_class": "raspberry-pi"
+  },
+  "methods": {
+    "samples": 500,
+    "warmup": 20,
+    "hash_batch_size": 50,
+    "bootstrap_resamples": 1000,
+    "ci": "percentile bootstrap of median; not an independent-host confidence interval",
+    "pipeline_storage": "SQLite WAL file",
+    "latency_scope": "StartTransaction: modeled checksum + gateway + wire encoding + backend/DB; Stop closes outside timer",
+    "allocation_scope": "one extra start+stop; Python allocations only, not RSS or embedded flash"
+  },
+  "hash_summary": [
+    {
+      "algorithm": "MD5",
+      "size_bytes": 256,
+      "n": 500,
+      "median_ns": 3492.62,
+      "p95_ns": 3647.44,
+      "p99_ns": 3768.56,
+      "median_ci95_ns": [
+        3357.8,
+        3573.7299999999996
+      ],
+      "min_ns": 3260.78,
+      "max_ns": 3841.14
+    },
+    {
+      "algorithm": "SHA-1",
+      "size_bytes": 256,
+      "n": 500,
+      "median_ns": 4087.99,
+      "p95_ns": 4159.66,
+      "p99_ns": 4298.56,
+      "median_ci95_ns": [
+        4027.99,
+        4097.44
+      ],
+      "min_ns": 3944.84,
+      "max_ns": 6050.8
+    },
+    {
+      "algorithm": "SHA-256",
+      "size_bytes": 256,
+      "n": 500,
+      "median_ns": 4212.43,
+      "p95_ns": 4275.6,
+      "p99_ns": 4455.96,
+      "median_ci95_ns": [
+        4079.66,
+        4218.93
+      ],
+      "min_ns": 4011.88,
+      "max_ns": 4549.3
+    },
+    {
+      "algorithm": "SHA-512",
+      "size_bytes": 256,
+      "n": 500,
+      "median_ns": 3982.44,
+      "p95_ns": 4150.04,
+      "p99_ns": 4305.6,
+      "median_ci95_ns": [
+        3973.1800000000003,
+        4086.7
+      ],
+      "min_ns": 3894.12,
+      "max_ns": 4323.38
+    },
+    {
+      "algorithm": "SHA3-256",
+      "size_bytes": 256,
+      "n": 500,
+      "median_ns": 4457.44,
+      "p95_ns": 4515.96,
+      "p99_ns": 4663.36,
+      "median_ci95_ns": [
+        4374.84,
+        4469.28
+      ],
+      "min_ns": 4311.88,
+      "max_ns": 4739.3
+    },
+    {
+      "algorithm": "HMAC-SHA-256",
+      "size_bytes": 256,
+      "n": 500,
+      "median_ns": 12010.28,
+      "p95_ns": 12267.88,
+      "p99_ns": 12372.7,
+      "median_ci95_ns": [
+        11942.69,
+        12033.61
+      ],
+      "min_ns": 11688.98,
+      "max_ns": 12674.56
+    },
+    {
+      "algorithm": "HMAC-SHA3-256",
+      "size_bytes": 256,
+      "n": 500,
+      "median_ns": 13750.3,
+      "p95_ns": 13961.24,
+      "p99_ns": 14072.7,
+      "median_ci95_ns": [
+        13737.71,
+        13760.67
+      ],
+      "min_ns": 13458.26,
+      "max_ns": 15562.36
+    },
+    {
+      "algorithm": "MD5",
+      "size_bytes": 4096,
+      "n": 500,
+      "median_ns": 15413.26,
+      "p95_ns": 15627.9,
+      "p99_ns": 15750.48,
+      "median_ci95_ns": [
+        15373.82,
+        15427.9
+      ],
+      "min_ns": 15145.66,
+      "max_ns": 16171.98
+    },
+    {
+      "algorithm": "SHA-1",
+      "size_bytes": 4096,
+      "n": 500,
+      "median_ns": 21064.96,
+      "p95_ns": 21261.26,
+      "p99_ns": 21314.6,
+      "median_ci95_ns": [
+        21055.15,
+        21071.629999999997
+      ],
+      "min_ns": 20851.28,
+      "max_ns": 22717.58
+    },
+    {
+      "algorithm": "SHA-256",
+      "size_bytes": 4096,
+      "n": 500,
+      "median_ns": 27108.72,
+      "p95_ns": 27317.62,
+      "p99_ns": 27426.5,
+      "median_ci95_ns": [
+        27104.1,
+        27117.98
+      ],
+      "min_ns": 26871.3,
+      "max_ns": 28660.22
+    },
+    {
+      "algorithm": "SHA-512",
+      "size_bytes": 4096,
+      "n": 500,
+      "median_ns": 20102.75,
+      "p95_ns": 20290.54,
+      "p99_ns": 20360.52,
+      "median_ci95_ns": [
+        20098.489999999998,
+        20106.8
+      ],
+      "min_ns": 19936.06,
+      "max_ns": 20855.36
+    },
+    {
+      "algorithm": "SHA3-256",
+      "size_bytes": 4096,
+      "n": 500,
+      "median_ns": 29869.489999999998,
+      "p95_ns": 30043.2,
+      "p99_ns": 30093.54,
+      "median_ci95_ns": [
+        29865.22,
+        29873.190000000002
+      ],
+      "min_ns": 29690.96,
+      "max_ns": 30457.64
+    },
+    {
+      "algorithm": "HMAC-SHA-256",
+      "size_bytes": 4096,
+      "n": 500,
+      "median_ns": 34553.03,
+      "p95_ns": 34836.56,
+      "p99_ns": 34989.5,
+      "median_ci95_ns": [
+        34523.98,
+        34573.22
+      ],
+      "min_ns": 34230.26,
+      "max_ns": 36151.76
+    },
+    {
+      "algorithm": "HMAC-SHA3-256",
+      "size_bytes": 4096,
+      "n": 500,
+      "median_ns": 38711.97,
+      "p95_ns": 38959.54,
+      "p99_ns": 39172.9,
+      "median_ci95_ns": [
+        38703.26,
+        38718.64
+      ],
+      "min_ns": 38424.74,
+      "max_ns": 40298.82
+    },
+    {
+      "algorithm": "MD5",
+      "size_bytes": 65536,
+      "n": 500,
+      "median_ns": 196069.97999999998,
+      "p95_ns": 196474.6,
+      "p99_ns": 197097.2,
+      "median_ci95_ns": [
+        196048.72,
+        196090.77
+      ],
+      "min_ns": 195739.0,
+      "max_ns": 197568.58
+    },
+    {
+      "algorithm": "SHA-1",
+      "size_bytes": 65536,
+      "n": 500,
+      "median_ns": 285732.01,
+      "p95_ns": 286103.64,
+      "p99_ns": 286704.22,
+      "median_ci95_ns": [
+        285709.92,
+        285748.69
+      ],
+      "min_ns": 285393.4,
+      "max_ns": 287285.16
+    },
+    {
+      "algorithm": "SHA-256",
+      "size_bytes": 65536,
+      "n": 500,
+      "median_ns": 383060.88,
+      "p95_ns": 383998.94,
+      "p99_ns": 384516.62,
+      "median_ci95_ns": [
+        383046.58,
+        383079.81
+      ],
+      "min_ns": 382602.32,
+      "max_ns": 384732.0
+    },
+    {
+      "algorithm": "SHA-512",
+      "size_bytes": 65536,
+      "n": 500,
+      "median_ns": 267659.85,
+      "p95_ns": 268155.56,
+      "p99_ns": 268716.84,
+      "median_ci95_ns": [
+        267643.58999999997,
+        267674.33
+      ],
+      "min_ns": 267309.96,
+      "max_ns": 268901.48
+    },
+    {
+      "algorithm": "SHA3-256",
+      "size_bytes": 65536,
+      "n": 500,
+      "median_ns": 417555.52,
+      "p95_ns": 418142.3,
+      "p99_ns": 418703.94,
+      "median_ci95_ns": [
+        417538.28,
+        417571.3
+      ],
+      "min_ns": 417307.4,
+      "max_ns": 419428.06
+    },
+    {
+      "algorithm": "HMAC-SHA-256",
+      "size_bytes": 65536,
+      "n": 500,
+      "median_ns": 391208.52,
+      "p95_ns": 391956.32,
+      "p99_ns": 392414.2,
+      "median_ci95_ns": [
+        391169.9,
+        391256.06
+      ],
+      "min_ns": 390292.62,
+      "max_ns": 392583.54
+    },
+    {
+      "algorithm": "HMAC-SHA3-256",
+      "size_bytes": 65536,
+      "n": 500,
+      "median_ns": 426794.44,
+      "p95_ns": 427615.34,
+      "p99_ns": 428120.44,
+      "median_ci95_ns": [
+        426767.8,
+        426821.9
+      ],
+      "min_ns": 426337.56,
+      "max_ns": 428444.96
+    }
+  ],
+  "pipeline_summary": {
+    "legacy_checksum_ns": {
+      "n": 500,
+      "median_ns": 125471.5,
+      "p95_ns": 134647,
+      "p99_ns": 184425,
+      "median_ci95_ns": [
+        125184.0,
+        125814.0
+      ],
+      "min_ns": 119166,
+      "max_ns": 221147
+    },
+    "gateway_ns": {
+      "n": 500,
+      "median_ns": 634838.5,
+      "p95_ns": 678162,
+      "p99_ns": 879235,
+      "median_ci95_ns": [
+        634182.0,
+        635607.0
+      ],
+      "min_ns": 619441,
+      "max_ns": 980235
+    },
+    "wire_encoding_ns": {
+      "n": 500,
+      "median_ns": 232924.5,
+      "p95_ns": 264776,
+      "p99_ns": 371257,
+      "median_ci95_ns": [
+        232712.0,
+        233128.5
+      ],
+      "min_ns": 227813,
+      "max_ns": 461312
+    },
+    "backend_ns": {
+      "n": 500,
+      "median_ns": 6271722.0,
+      "p95_ns": 8861750,
+      "p99_ns": 18470754,
+      "median_ci95_ns": [
+        6086920.0,
+        6368564.5
+      ],
+      "min_ns": 3455388,
+      "max_ns": 43356612
+    },
+    "total_ns": {
+      "n": 500,
+      "median_ns": 7267158.5,
+      "p95_ns": 9869263,
+      "p99_ns": 19476173,
+      "median_ci95_ns": [
+        7084485.5,
+        7377752.0
+      ],
+      "min_ns": 4449086,
+      "max_ns": 44351309
+    }
+  },
+  "message_overhead_bytes": 282,
+  "python_allocation_peak_bytes": 12310,
+  "collision": {
+    "model": "MVR-128 research fixture; no real vendor firmware claim",
+    "hashing_boundary": "base64-decoded 128-byte vendor meter record ONLY",
+    "pinned_md5": "79054025255fb1a26e4bc422aef54eb4",
+    "honest_meter_stop": 801813895,
+    "substituted_meter_stop": 801813767,
+    "meter_start": 801801395,
+    "honest_bill_paise": 15000,
+    "substituted_bill_paise": 14846,
+    "legacy_accepts_both": true,
+    "full_json_md5_equal": false,
+    "sha256_record_equal": false,
+    "sha3_record_equal": false,
+    "secure_substitution_reason": "BAD_TAG",
+    "honest_ocpp": [
+      2,
+      "collision-stop",
+      "StopTransaction",
+      {
+        "transactionId": 1,
+        "idTag": "RFID-1234",
+        "meterStop": 801813895,
+        "timestamp": "2026-09-21T14:28:20Z",
+        "reason": "Local",
+        "transactionData": [
+          {
+            "timestamp": "2026-09-21T14:28:20Z",
+            "sampledValue": [
+              {
+                "value": "0THdAsXm7sRpPZoGmK/5XC/KtYcSRn6rQARYPrj7f4lVrTQGCfSzAoPkiIMlcUFaCFEl6PfNyZ/ZHb3ygDc8W9iCPjFWNI9brm2s1DbJGcbdU+K0h9oD/QI5YwbSSM2g6Z8zQg9XfujOVLZwgKgNHsaYIby2qIOTlvllK2/3KnA=",
+                "format": "SignedData",
+                "measurand": "Energy.Active.Import.Register",
+                "unit": "Wh"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "substituted_ocpp": [
+      2,
+      "collision-stop",
+      "StopTransaction",
+      {
+        "transactionId": 1,
+        "idTag": "RFID-1234",
+        "meterStop": 801813767,
+        "timestamp": "2026-09-21T14:28:20Z",
+        "reason": "Local",
+        "transactionData": [
+          {
+            "timestamp": "2026-09-21T14:28:20Z",
+            "sampledValue": [
+              {
+                "value": "0THdAsXm7sRpPZoGmK/5XC/KtQcSRn6rQARYPrj7f4lVrTQGCfSzAoPkiIMl8UFaCFEl6PfNyZ/ZHb1ygDc8W9iCPjFWNI9brm2s1DbJGcbdU+I0h9oD/QI5YwbSSM2g6Z8zQg9XfujOVLZwgCgNHsaYIby2qIOTlvllq2/3KnA=",
+                "format": "SignedData",
+                "measurand": "Energy.Active.Import.Register",
+                "unit": "Wh"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "network": {
+    "transport": "actual localhost WebSockets",
+    "frontend_subprotocol": "ocpp1.6",
+    "private_subprotocol": "securecharge.sc2",
+    "tls": false,
+    "start_response": [
+      3,
+      "msg-0001",
+      {
+        "idTagInfo": {
+          "status": "Accepted"
+        },
+        "transactionId": 1
+      }
+    ],
+    "stop_response": [
+      3,
+      "msg-0002",
+      {
+        "idTagInfo": {
+          "status": "Accepted"
+        }
+      }
+    ],
+    "retry_response": [
+      3,
+      "msg-0002",
+      {
+        "idTagInfo": {
+          "status": "Accepted"
+        }
+      }
+    ],
+    "tamper_response": [
+      4,
+      "wire-tamper",
+      "SecurityError",
+      "BAD_TAG",
+      {}
+    ],
+    "ledger_rows": 1,
+    "billed_paise": 15000
+  },
+  "claims": {
+    "new_cryptographic_primitive": false,
+    "new_collision_generated": false,
+    "real_vendor_vulnerability_discovered": false,
+    "raspberry_pi_measured": true,
+    "schema_valid_ocpp": true,
+    "whole_json_collision": false
+  }
+}

@@ -1,15 +1,17 @@
+# Installed by deploy/pi/install.sh. Settings live in /etc/securecharge/securecharge.env.
 [Unit]
 Description=SecureCharge Pi retrofit gateway and custody journal
-After=network-online.target
+After=network-online.target securecharge-backend.service
 Wants=network-online.target
 
 [Service]
 Type=simple
 User=securecharge
 Group=securecharge
+EnvironmentFile=/etc/securecharge/securecharge.env
 WorkingDirectory=/opt/securecharge
-Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=/opt/securecharge/.venv/bin/python -m securecharge serve gateway --keys /etc/securecharge/gateway.keys.json --host 127.0.0.1 --port 9001 --upstream wss://csms.example.invalid:9000 --ca /etc/securecharge/backend-ca.pem --client-cert /etc/securecharge/gateway.pem --client-key /etc/securecharge/gateway-key.pem --outbox /var/lib/securecharge/blackbox.sqlite
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 LG_WD=/tmp
+ExecStart=/opt/securecharge/.venv/bin/python -m securecharge serve gateway --keys ${SC_KEYS} --host 127.0.0.1 --port ${SC_GATEWAY_PORT} --upstream ${SC_UPSTREAM} --ca ${SC_CA} --client-cert ${SC_GATEWAY_CERT} --client-key ${SC_GATEWAY_KEY} --outbox /var/lib/securecharge/blackbox.sqlite --indicator=${SC_GATEWAY_INDICATOR}
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true

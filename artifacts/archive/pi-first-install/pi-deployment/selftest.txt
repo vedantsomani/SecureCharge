@@ -1,0 +1,16 @@
+# 2026-12-03T02:03:06+05:30 on Raspberry Pi 4 Model B Rev 1.4
+SecureCharge self-test for CP-01 against wss://localhost:9000
+  [PASS] gateway_round_trip   CALLRESULT via gateway and backend
+  [PASS] signed_accepted      accepted; reply authenticated
+  [PASS] replay_rejected      refused with REPLAY
+  [PASS] altered_rejected     refused with BAD_TAG
+  [PASS] unsigned_rejected    connection closed by backend (code 1008)
+All checks passed.
+
+# systemd
+active
+active
+active
+enabled
+enabled
+enabled

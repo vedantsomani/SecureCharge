@@ -1,0 +1,24 @@
+SecureCharge backend-outage demo on Raspberry Pi 4 Model B Rev 1.4, Debian GNU/Linux 13 (trixie).
+Installed with deploy/pi/install.sh (standalone, no GPIO). 2026-12-03T02:15:12+05:30.
+docs/RASPBERRY_PI.md section 6 steps 1-4. Simulated charger; service outage, not a power cut.
+
+02:15:12 bills before: 1  journal events before: 12
+02:15:18 session started; stopping the backend
+02:15:18 backend: inactive
+02:15:48 during outage: bills 1; gateway: active; charger still waiting: yes
+02:15:48 backend restarted: active
+02:15:50 charger-demo exit=0
+02:15:52 bills after: 2  journal events after: 16
+bills added by this session: 1
+last bill (system|charger|transaction|Wh|paise): securecharge|CP-01|2|12500|15000
+
+gateway log during the outage:
+upstream unavailable (OSError); request remains in custody
+upstream unavailable (OSError); request remains in custody
+upstream unavailable (OSError); request remains in custody
+upstream unavailable (OSError); request remains in custody
+upstream unavailable (OSError); request remains in custody
+
+custody audit:
+Verified 16 custody events; 0 pending requests.
+Anchor exported. Retain it independently of the Pi to detect journal rollback.

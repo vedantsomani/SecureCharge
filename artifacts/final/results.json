@@ -2,9 +2,9 @@
   "artifact_version": "SC2-research-1",
   "seed": 18,
   "environment": {
-    "measured_at_utc": "2026-10-03T02:44:13.491162+00:00",
+    "measured_at_utc": "2026-12-02T20:48:49.073486+00:00",
     "python": "3.14.7",
-    "platform": "Windows-11-10.0.26200-SP0",
+    "platform": "Windows-11-10.0.26300-SP0",
     "machine": "AMD64",
     "processor": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
     "board_model": "unavailable",
@@ -12,17 +12,17 @@
     "sqlite": "3.50.4",
     "packages": {
       "ocpp": "2.1.0",
-      "jsonschema": "4.25.1",
-      "websockets": "15.0.1",
-      "cryptography": "48.0.1",
+      "jsonschema": "4.26.0",
+      "websockets": "16.1.1",
+      "cryptography": "50.0.2",
       "matplotlib": "3.11.2",
       "numpy": "2.5.3",
-      "streamlit": "1.65.0",
+      "streamlit": "1.64.0",
       "pandas": "2.3.3",
       "pytest": "9.1.1",
       "hypothesis": "6.168.3",
-      "reportlab": "5.0.1",
-      "pymupdf": "1.28.2"
+      "reportlab": "not-installed",
+      "pymupdf": "not-installed"
     },
     "hardware_class": "host-desktop-or-server"
   },
@@ -41,361 +41,361 @@
       "algorithm": "MD5",
       "size_bytes": 256,
       "n": 200,
-      "median_ns": 686.0,
-      "p95_ns": 1106.0,
-      "p99_ns": 1862.0,
+      "median_ns": 1024.0,
+      "p95_ns": 1172.0,
+      "p99_ns": 1416.0,
       "median_ci95_ns": [
-        684.0,
-        693.0
+        1020.0,
+        1028.0
       ],
-      "min_ns": 606.0,
-      "max_ns": 2784.0
+      "min_ns": 950.0,
+      "max_ns": 2066.0
     },
     {
       "algorithm": "SHA-1",
       "size_bytes": 256,
       "n": 200,
-      "median_ns": 516.0,
-      "p95_ns": 782.0,
-      "p99_ns": 2482.0,
+      "median_ns": 698.0,
+      "p95_ns": 808.0,
+      "p99_ns": 942.0,
       "median_ci95_ns": [
-        512.0,
-        520.0
+        694.0,
+        702.0
       ],
-      "min_ns": 464.0,
-      "max_ns": 3696.0
+      "min_ns": 630.0,
+      "max_ns": 1728.0
     },
     {
       "algorithm": "SHA-256",
       "size_bytes": 256,
       "n": 200,
-      "median_ns": 422.0,
-      "p95_ns": 682.0,
-      "p99_ns": 944.0,
+      "median_ns": 658.0,
+      "p95_ns": 716.0,
+      "p99_ns": 988.0,
       "median_ci95_ns": [
-        418.0,
-        424.0
+        656.0,
+        660.0
       ],
-      "min_ns": 372.0,
-      "max_ns": 1340.0
+      "min_ns": 602.0,
+      "max_ns": 1082.0
     },
     {
       "algorithm": "SHA-512",
       "size_bytes": 256,
       "n": 200,
-      "median_ns": 736.0,
-      "p95_ns": 1684.0,
-      "p99_ns": 2676.0,
+      "median_ns": 1112.0,
+      "p95_ns": 1260.0,
+      "p99_ns": 1338.0,
       "median_ci95_ns": [
-        730.0,
-        749.0
+        1104.0,
+        1120.0
       ],
-      "min_ns": 658.0,
-      "max_ns": 2776.0
+      "min_ns": 878.0,
+      "max_ns": 5982.0
     },
     {
       "algorithm": "SHA3-256",
       "size_bytes": 256,
       "n": 200,
-      "median_ns": 770.0,
-      "p95_ns": 1256.0,
-      "p99_ns": 2256.0,
+      "median_ns": 1134.0,
+      "p95_ns": 1374.0,
+      "p99_ns": 3300.0,
       "median_ci95_ns": [
-        764.0,
-        779.0
+        1130.0,
+        1138.0
       ],
-      "min_ns": 680.0,
-      "max_ns": 3506.0
+      "min_ns": 1046.0,
+      "max_ns": 3428.0
     },
     {
       "algorithm": "HMAC-SHA-256",
       "size_bytes": 256,
       "n": 200,
-      "median_ns": 1408.0,
-      "p95_ns": 2318.0,
-      "p99_ns": 3698.0,
+      "median_ns": 2109.0,
+      "p95_ns": 2372.0,
+      "p99_ns": 2994.0,
       "median_ci95_ns": [
-        1398.0,
-        1423.0
+        2100.0,
+        2121.0
       ],
-      "min_ns": 1254.0,
-      "max_ns": 7248.0
+      "min_ns": 1934.0,
+      "max_ns": 3768.0
     },
     {
       "algorithm": "HMAC-SHA3-256",
       "size_bytes": 256,
       "n": 200,
-      "median_ns": 2380.0,
-      "p95_ns": 3538.0,
-      "p99_ns": 4176.0,
+      "median_ns": 3397.0,
+      "p95_ns": 3870.0,
+      "p99_ns": 7724.0,
       "median_ci95_ns": [
-        2354.0,
-        2448.0
+        3382.0,
+        3414.0
       ],
-      "min_ns": 2116.0,
-      "max_ns": 7102.0
+      "min_ns": 3118.0,
+      "max_ns": 11000.0
     },
     {
       "algorithm": "MD5",
       "size_bytes": 4096,
       "n": 200,
-      "median_ns": 5188.0,
-      "p95_ns": 7550.0,
-      "p99_ns": 12810.0,
+      "median_ns": 6409.0,
+      "p95_ns": 7030.0,
+      "p99_ns": 8602.0,
       "median_ci95_ns": [
-        5037.0,
-        5370.0
+        6398.0,
+        6443.0
       ],
-      "min_ns": 4392.0,
-      "max_ns": 13540.0
+      "min_ns": 4718.0,
+      "max_ns": 17568.0
     },
     {
       "algorithm": "SHA-1",
       "size_bytes": 4096,
       "n": 200,
-      "median_ns": 2428.0,
-      "p95_ns": 3752.0,
-      "p99_ns": 5172.0,
+      "median_ns": 2233.0,
+      "p95_ns": 2500.0,
+      "p99_ns": 4082.0,
       "median_ci95_ns": [
-        2409.0,
-        2464.0
+        2226.0,
+        2241.0
       ],
-      "min_ns": 2202.0,
-      "max_ns": 5658.0
+      "min_ns": 2080.0,
+      "max_ns": 6030.0
     },
     {
       "algorithm": "SHA-256",
       "size_bytes": 4096,
       "n": 200,
-      "median_ns": 1449.0,
-      "p95_ns": 2556.0,
-      "p99_ns": 3574.0,
+      "median_ns": 1938.0,
+      "p95_ns": 2108.0,
+      "p99_ns": 3226.0,
       "median_ci95_ns": [
-        1429.0,
-        1533.0
+        1934.0,
+        1944.0
       ],
-      "min_ns": 1288.0,
-      "max_ns": 4168.0
+      "min_ns": 1408.0,
+      "max_ns": 3954.0
     },
     {
       "algorithm": "SHA-512",
       "size_bytes": 4096,
       "n": 200,
-      "median_ns": 4731.0,
-      "p95_ns": 7416.0,
-      "p99_ns": 11362.0,
+      "median_ns": 5805.0,
+      "p95_ns": 6408.0,
+      "p99_ns": 7410.0,
       "median_ci95_ns": [
-        4568.0,
-        4920.0
+        5792.0,
+        5831.0
       ],
-      "min_ns": 4008.0,
-      "max_ns": 12688.0
+      "min_ns": 4440.0,
+      "max_ns": 8416.0
     },
     {
       "algorithm": "SHA3-256",
       "size_bytes": 4096,
       "n": 200,
-      "median_ns": 6905.0,
-      "p95_ns": 11680.0,
-      "p99_ns": 14008.0,
+      "median_ns": 8832.0,
+      "p95_ns": 9374.0,
+      "p99_ns": 14418.0,
       "median_ci95_ns": [
-        6740.0,
-        7274.0
+        8809.0,
+        8853.0
       ],
-      "min_ns": 5890.0,
-      "max_ns": 14886.0
+      "min_ns": 6100.0,
+      "max_ns": 16332.0
     },
     {
       "algorithm": "HMAC-SHA-256",
       "size_bytes": 4096,
       "n": 200,
-      "median_ns": 2548.0,
-      "p95_ns": 4556.0,
-      "p99_ns": 8012.0,
+      "median_ns": 3358.0,
+      "p95_ns": 3670.0,
+      "p99_ns": 4754.0,
       "median_ci95_ns": [
-        2433.0,
-        2663.0
+        3352.0,
+        3372.0
       ],
-      "min_ns": 2144.0,
-      "max_ns": 9158.0
+      "min_ns": 2346.0,
+      "max_ns": 6144.0
     },
     {
       "algorithm": "HMAC-SHA3-256",
       "size_bytes": 4096,
       "n": 200,
-      "median_ns": 8894.0,
-      "p95_ns": 12250.0,
-      "p99_ns": 19200.0,
+      "median_ns": 11085.0,
+      "p95_ns": 12776.0,
+      "p99_ns": 14978.0,
       "median_ci95_ns": [
-        8662.0,
-        9074.0
+        11044.0,
+        11130.0
       ],
-      "min_ns": 7222.0,
-      "max_ns": 29388.0
+      "min_ns": 7714.0,
+      "max_ns": 18714.0
     },
     {
       "algorithm": "MD5",
       "size_bytes": 65536,
       "n": 200,
-      "median_ns": 80573.0,
-      "p95_ns": 96340.0,
-      "p99_ns": 99922.0,
+      "median_ns": 92377.0,
+      "p95_ns": 97714.0,
+      "p99_ns": 101330.0,
       "median_ci95_ns": [
-        77779.0,
-        87201.0
+        92183.0,
+        92704.0
       ],
-      "min_ns": 65700.0,
-      "max_ns": 102202.0
+      "min_ns": 65932.0,
+      "max_ns": 111538.0
     },
     {
       "algorithm": "SHA-1",
       "size_bytes": 65536,
       "n": 200,
-      "median_ns": 31070.0,
-      "p95_ns": 37820.0,
-      "p99_ns": 41628.0,
+      "median_ns": 26403.0,
+      "p95_ns": 30022.0,
+      "p99_ns": 33808.0,
       "median_ci95_ns": [
-        29269.0,
-        32018.0
+        26308.0,
+        26486.0
       ],
-      "min_ns": 24650.0,
-      "max_ns": 44626.0
+      "min_ns": 24604.0,
+      "max_ns": 37558.0
     },
     {
       "algorithm": "SHA-256",
       "size_bytes": 65536,
       "n": 200,
-      "median_ns": 20563.0,
-      "p95_ns": 23786.0,
-      "p99_ns": 25628.0,
+      "median_ns": 21916.0,
+      "p95_ns": 24256.0,
+      "p99_ns": 26810.0,
       "median_ci95_ns": [
-        19134.0,
-        20916.0
+        21884.0,
+        21970.0
       ],
-      "min_ns": 15490.0,
-      "max_ns": 27942.0
+      "min_ns": 15730.0,
+      "max_ns": 28828.0
     },
     {
       "algorithm": "SHA-512",
       "size_bytes": 65536,
       "n": 200,
-      "median_ns": 74951.0,
-      "p95_ns": 83962.0,
-      "p99_ns": 89856.0,
+      "median_ns": 80138.0,
+      "p95_ns": 85886.0,
+      "p99_ns": 88456.0,
       "median_ci95_ns": [
-        72423.0,
-        76571.0
+        79922.0,
+        80542.0
       ],
-      "min_ns": 58138.0,
-      "max_ns": 198254.0
+      "min_ns": 59092.0,
+      "max_ns": 98256.0
     },
     {
       "algorithm": "SHA3-256",
       "size_bytes": 65536,
       "n": 200,
-      "median_ns": 113010.0,
-      "p95_ns": 134168.0,
-      "p99_ns": 145728.0,
+      "median_ns": 128934.0,
+      "p95_ns": 134592.0,
+      "p99_ns": 137582.0,
       "median_ci95_ns": [
-        106030.0,
-        117718.0
+        128311.0,
+        129503.0
       ],
-      "min_ns": 90408.0,
-      "max_ns": 162864.0
+      "min_ns": 89916.0,
+      "max_ns": 138098.0
     },
     {
       "algorithm": "HMAC-SHA-256",
       "size_bytes": 65536,
       "n": 200,
-      "median_ns": 22114.0,
-      "p95_ns": 27538.0,
-      "p99_ns": 30398.0,
+      "median_ns": 23684.0,
+      "p95_ns": 26418.0,
+      "p99_ns": 30626.0,
       "median_ci95_ns": [
-        20746.0,
-        22974.0
+        23582.0,
+        23802.0
       ],
-      "min_ns": 16304.0,
-      "max_ns": 31564.0
+      "min_ns": 16762.0,
+      "max_ns": 32416.0
     },
     {
       "algorithm": "HMAC-SHA3-256",
       "size_bytes": 65536,
       "n": 200,
-      "median_ns": 114245.0,
-      "p95_ns": 136910.0,
-      "p99_ns": 156668.0,
+      "median_ns": 131655.0,
+      "p95_ns": 138706.0,
+      "p99_ns": 142708.0,
       "median_ci95_ns": [
-        108242.0,
-        122568.0
+        130996.0,
+        132453.0
       ],
-      "min_ns": 91484.0,
-      "max_ns": 188562.0
+      "min_ns": 92500.0,
+      "max_ns": 158480.0
     }
   ],
   "pipeline_summary": {
     "legacy_checksum_ns": {
       "n": 200,
-      "median_ns": 45000.0,
-      "p95_ns": 67800,
-      "p99_ns": 107900,
+      "median_ns": 38700.0,
+      "p95_ns": 51300,
+      "p99_ns": 65700,
       "median_ci95_ns": [
-        43500.0,
-        46450.0
+        38400.0,
+        39500.0
       ],
-      "min_ns": 25800,
-      "max_ns": 142100
+      "min_ns": 25900,
+      "max_ns": 77500
     },
     "gateway_ns": {
       "n": 200,
-      "median_ns": 201650.0,
-      "p95_ns": 296300,
-      "p99_ns": 305300,
+      "median_ns": 186150.0,
+      "p95_ns": 239400,
+      "p99_ns": 392600,
       "median_ci95_ns": [
-        198700.0,
-        205350.0
+        183850.0,
+        188250.0
       ],
-      "min_ns": 122600,
-      "max_ns": 350600
+      "min_ns": 126100,
+      "max_ns": 424800
     },
     "wire_encoding_ns": {
       "n": 200,
-      "median_ns": 60400.0,
-      "p95_ns": 78100,
-      "p99_ns": 137200,
+      "median_ns": 58450.0,
+      "p95_ns": 65200,
+      "p99_ns": 88100,
       "median_ci95_ns": [
-        60050.0,
-        61000.0
+        58100.0,
+        58800.0
       ],
-      "min_ns": 42100,
-      "max_ns": 219800
+      "min_ns": 42000,
+      "max_ns": 141900
     },
     "backend_ns": {
       "n": 200,
-      "median_ns": 1458800.0,
-      "p95_ns": 1919500,
-      "p99_ns": 2395800,
+      "median_ns": 1353300.0,
+      "p95_ns": 1740400,
+      "p99_ns": 2174700,
       "median_ci95_ns": [
-        1444000.0,
-        1500100.0
+        1321800.0,
+        1382700.0
       ],
-      "min_ns": 1086600,
-      "max_ns": 3230300
+      "min_ns": 1087400,
+      "max_ns": 2497900
     },
     "total_ns": {
       "n": 200,
-      "median_ns": 1795450.0,
-      "p95_ns": 2290200,
-      "p99_ns": 2712900,
+      "median_ns": 1642200.0,
+      "p95_ns": 2078500,
+      "p99_ns": 2486600,
       "median_ci95_ns": [
-        1751800.0,
-        1839150.0
+        1611850.0,
+        1668100.0
       ],
-      "min_ns": 1278200,
-      "max_ns": 3476100
+      "min_ns": 1292500,
+      "max_ns": 2824000
     }
   },
   "message_overhead_bytes": 282,
-  "python_allocation_peak_bytes": 11197,
+  "python_allocation_peak_bytes": 11200,
   "collision": {
     "model": "MVR-128 research fixture; no real vendor firmware claim",
     "hashing_boundary": "base64-decoded 128-byte vendor meter record ONLY",

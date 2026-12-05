@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05080d">
+<title>SecureCharge DC 50 - Connector 1</title>
+<style>
+  :root {
+    --bg: #05080d; --panel: #0c131d; --panel-2: #111b28; --line: #1d2a3a; --text: #e8eef6; --muted: #8a9bb0;
+    --green: #22c55e; --green-soft: rgba(34,197,94,.14); --teal: #2dd4bf; --amber: #f59e0b; --amber-soft: rgba(245,158,11,.14);
+    --red: #ef4444; --red-soft: rgba(239,68,68,.14);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: radial-gradient(circle at 50% 0%, #0d1726 0%, var(--bg) 60%); color: var(--text); }
+  body { display: flex; align-items: center; justify-content: center; padding: 18px; -webkit-tap-highlight-color: transparent; }
+  .device { width: 100%; max-width: 430px; min-height: min(900px, calc(100vh - 36px)); background: #090e15; border: 10px solid #1a2230;
+    border-radius: 38px; box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 0 0 1px #263142; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+  @media (max-width: 500px) { body { padding: 0; } .device { border: 0; border-radius: 0; min-height: 100vh; max-width: none; } }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 20px 22px 12px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px; font-size: 18px; }
+  .brand svg { width: 26px; height: 26px; }
+  .brand small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; letter-spacing: .4px; }
+  .gear { background: none; border: 0; color: #3b4a5e; padding: 6px; cursor: pointer; border-radius: 10px; }
+  .gear:hover { color: var(--muted); background: var(--panel); }
+  .gear svg { width: 22px; height: 22px; }
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 22px; text-align: center; gap: 14px; }
+  h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.3px; }
+  .sub { color: var(--muted); font-size: 15.5px; margin: 0; line-height: 1.45; }
+  .hero-icon { width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line); }
+  .hero-icon svg { width: 56px; height: 56px; }
+  .btn { width: 100%; border: 0; border-radius: 18px; padding: 18px; font-size: 18px; font-weight: 700; letter-spacing: .6px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 12px; transition: transform .08s ease, filter .15s ease; }
+  .btn:active { transform: scale(.98); }
+  .btn svg { width: 24px; height: 24px; }
+  .btn-go { background: linear-gradient(180deg, #2fd46b, #16a34a); color: #04140a; box-shadow: 0 10px 30px rgba(34,197,94,.25); }
+  .btn-stop { background: linear-gradient(180deg, #f87171, #dc2626); color: #1b0505; box-shadow: 0 10px 30px rgba(239,68,68,.25); }
+  .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); }
+  .btn-link { background: none; color: var(--muted); font-size: 13.5px; font-weight: 600; padding: 6px; letter-spacing: 0; text-decoration: underline; }
+  .facts { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .fact { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 11px 6px; }
+  .fact b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
+  .fact span { color: var(--muted); font-size: 11.5px; letter-spacing: .5px; text-transform: uppercase; }
+  .ring { position: relative; width: 230px; height: 230px; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring .track { stroke: var(--panel-2); }
+  .ring .bar { stroke: url(#grad); stroke-linecap: round; transition: stroke-dashoffset .4s linear; }
+  .ring .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring .soc { font-size: 56px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+  .ring .unit { color: var(--muted); font-size: 14px; margin-top: -4px; }
+  .ring .kwh { margin-top: 6px; font-size: 15px; color: var(--teal); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ring .pulse { position: absolute; inset: 18px; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(45,212,191,.35); } 70% { box-shadow: 0 0 0 24px rgba(45,212,191,0); } 100% { box-shadow: 0 0 0 0 rgba(45,212,191,0); } }
+  .spinner { width: 84px; height: 84px; border-radius: 50%; border: 7px solid var(--panel-2); border-top-color: var(--teal); animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .banner { width: 100%; border-radius: 16px; padding: 13px 15px; text-align: left; font-size: 14px; line-height: 1.45; display: flex; gap: 12px; align-items: flex-start; }
+  .banner svg { flex: none; width: 22px; height: 22px; margin-top: 1px; }
+  .banner.amber { background: var(--amber-soft); border: 1px solid rgba(245,158,11,.45); color: #fcd9a1; }
+  .banner.red { background: var(--red-soft); border: 1px solid rgba(239,68,68,.45); color: #fecaca; }
+  .banner.teal { background: rgba(45,212,191,.10); border: 1px solid rgba(45,212,191,.35); color: #ccfbf1; }
+  .vehicle { width: 100%; display: flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; text-align: left; }
+  .vehicle svg { width: 34px; height: 34px; flex: none; }
+  .vehicle .meta { flex: 1; font-size: 14px; } .vehicle .meta small { display: block; color: var(--muted); font-size: 12.5px; }
+  .bat { height: 8px; background: var(--panel-2); border-radius: 99px; overflow: hidden; margin-top: 6px; } .bat i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #2dd4bf); }
+  .or { color: var(--muted); font-size: 12px; letter-spacing: 2px; display: flex; align-items: center; gap: 10px; width: 100%; }
+  .or:before, .or:after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .qr { display: flex; gap: 14px; align-items: center; width: 100%; background: #f4f7fb; color: #0b1320; border-radius: 18px; padding: 12px; text-align: left; }
+  .qr img { width: 118px; height: 118px; border-radius: 10px; background: #fff; flex: none; }
+  .qr b { font-size: 16px; display: block; margin-bottom: 4px; } .qr span { font-size: 13px; color: #42526a; line-height: 1.4; }
+  .limit { width: 100%; font-size: 13px; color: var(--muted); text-align: left; }
+  .limit .bar { height: 8px; background: var(--panel-2); border-radius: 99px; overflow: hidden; margin-top: 6px; } .limit .bar i { display: block; height: 100%; background: var(--amber); }
+  .receipt { width: 100%; background: #f4f7fb; color: #0b1320; border-radius: 20px; padding: 20px 20px 16px; text-align: left; }
+  .receipt h2 { margin: 0 0 2px; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: #42526a; }
+  .receipt .amount { font-size: 42px; font-weight: 800; letter-spacing: -1px; margin: 2px 0 10px; }
+  .receipt dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin: 0; font-size: 14px; }
+  .receipt dt { color: #5b6b82; } .receipt dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .receipt .confirm { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #c4cfdc; font-size: 12.5px; color: #2f3e52; display: flex; gap: 10px; align-items: center; }
+  .receipt .confirm svg { width: 20px; height: 20px; flex: none; }
+  footer { border-top: 1px solid var(--line); padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .chip { display: flex; align-items: center; gap: 10px; border-radius: 12px; padding: 9px 12px; font-size: 13px; background: var(--panel); border: 1px solid var(--line); }
+  .chip svg { width: 18px; height: 18px; flex: none; }
+  .chip.secure { border-color: rgba(34,197,94,.45); background: var(--green-soft); color: #bbf7d0; }
+  .chip.legacy { border-color: rgba(239,68,68,.45); background: var(--red-soft); color: #fecaca; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.online { background: var(--green); box-shadow: 0 0 10px var(--green); } .dot.offline { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+  .tariff { color: var(--muted); font-size: 13.5px; margin: 0; } .tariff b { color: var(--text); }
+  dialog { border: 1px solid var(--line); border-radius: 20px; background: #0b121c; color: var(--text); width: min(400px, 92vw); padding: 22px; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h3 { margin: 0 0 4px; } dialog p { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; cursor: pointer; }
+  .opt input { margin-top: 3px; } .opt small { display: block; color: var(--muted); }
+  label.field { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+  input[type=text] { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 14px; font-family: Consolas, monospace; }
+  .row { display: flex; gap: 8px; margin-top: 16px; } .row .btn { padding: 12px; font-size: 15px; border-radius: 12px; }
+  .log { margin-top: 14px; font-family: Consolas, monospace; font-size: 11px; color: var(--muted); max-height: 140px; overflow: auto; white-space: pre; }
+  .err { color: #fca5a5; font-size: 13px; min-height: 18px; margin-top: 8px; }
+  .links { font-size: 12px; color: var(--muted); margin-top: 10px; } .links a { color: var(--teal); }
+</style>
+</head>
+<body>
+<div class="device">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="1" y="1" width="22" height="22" rx="7" fill="#0f2f2a"/><path d="M13.5 3.5 6.5 13h5l-1 7.5 7-9.5h-5l1-7.5Z" fill="#2dd4bf"/></svg>
+      <div>SecureCharge DC 50<small>CP-01 &middot; CONNECTOR 1 &middot; CCS2 &middot; 50 kW</small></div>
+    </div>
+    <button class="gear" id="gear" title="Presenter settings" aria-label="Presenter settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+    </button>
+  </header>
+  <main id="screen"></main>
+  <footer>
+    <div class="chip" id="profile"></div>
+    <div class="chip"><span class="dot" id="linkdot"></span><span id="linktext">Operator: connecting...</span></div>
+  </footer>
+</div>
+
+<dialog id="settings">
+  <h3>Presenter settings</h3>
+  <p>Firmware profile of this charger. Change between sessions.</p>
+  <label class="opt"><input type="radio" name="mode" value="secure"><div><b>SecureCharge retrofit</b><small>Local gateway &rarr; HMAC-SHA3-256 SC2 tag &rarr; mutual TLS. Custody journal for outages.</small></div></label>
+  <label class="opt"><input type="radio" name="mode" value="legacy"><div><b>Legacy firmware</b><small>MD5 vendor checksum over plain ws://. What most retrofits start from.</small></div></label>
+  <label class="field" for="legacyurl">Legacy operator address (the network path the charger uses)</label>
+  <input type="text" id="legacyurl" spellcheck="false" autocomplete="off">
+  <div class="err" id="seterr"></div>
+  <div class="row"><button class="btn btn-ghost" id="cancel">Close</button><button class="btn btn-go" id="save">Save</button></div>
+  <div class="links">EV simulator: <a href="/ev" target="_blank">/ev</a> &middot; <span id="authnote"></span></div>
+  <div class="log" id="log"></div>
+</dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const ICON = {
+  plug: '<svg viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linecap="round"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7Z"/><path d="M12 17v5"/></svg>',
+  car: '<svg viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linejoin="round"><path d="M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v5h-2.5M3 13v5h2.5M3 13h18"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>',
+  nfc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8.3a6 6 0 0 1 0 7.4M9.5 6a9.5 9.5 0 0 1 0 12M13 4a12.5 12.5 0 0 1 0 16"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  unlock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg>',
+  error: '<svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></svg>',
+};
+const inr = (p) => '₹' + (p / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const kwh = (wh) => (wh / 1000).toFixed(2);
+const clock = (s) => [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((v) => String(v).padStart(2, '0')).join(':');
+let last = null, busy = false, misses = 0;
+
+async function post(path, body = {}) {
+  busy = true;
+  try {
+    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    return await r.json();
+  } finally { busy = false; tick(); }
+}
+
+function banner(s) {
+  if (s.waiting_seconds === null || s.waiting_seconds < 6) return '';
+  if ((s.session ? s.session.mode : s.mode) === 'secure') {
+    return `<div class="banner amber">${ICON.shield}<div><b>Operator offline.</b> Your session is safe: this charger's
+      custody journal holds the request and delivers it automatically when the operator is back.</div></div>`;
+  }
+  return `<div class="banner red">${ICON.warn}<div><b>Operator unreachable.</b> Legacy firmware has no custody
+    journal. Retrying for ${Math.round(s.waiting_seconds)} s...</div></div>`;
+}
+
+function vehicleRow(ev) {
+  return `<div class="vehicle">${ICON.car}<div class="meta">${ev.name}<small>${ev.capacity_kwh} kWh battery &middot; accepts up to ${ev.max_kw} kW &middot; ${ev.range_km} km range</small>
+    <div class="bat"><i style="width:${ev.soc_pct}%"></i></div></div><b>${Math.round(ev.soc_pct)}%</b></div>`;
+}
+
+function render(s) {
+  const screen = $('screen');
+  const secure = (s.session ? s.session.mode : s.mode) === 'secure';
+  $('profile').className = 'chip ' + (secure ? 'secure' : 'legacy');
+  $('profile').innerHTML = secure
+    ? `${ICON.lock}<span><b>Secured</b> &middot; SC2 HMAC-SHA3-256 &middot; mutual TLS</span>`
+    : `${ICON.unlock}<span><b>Legacy</b> &middot; MD5 checksum &middot; unencrypted ws://</span>`;
+  $('linkdot').className = 'dot ' + (s.link.status === 'online' ? 'online' : s.link.status === 'offline' ? 'offline' : '');
+  $('linktext').textContent = 'Operator: ' + (s.link.status === 'unknown' ? 'idle' : s.link.status) + ' · ' + s.link.detail;
+  $('log').textContent = s.events.join('\n');
+  $('authnote').textContent = s.commands_authenticated ? 'operator commands: HMAC-SHA3-256 verified' : 'operator commands: not authenticated';
+
+  const key = [s.state, s.session && s.session.mode, s.receipt && s.receipt.transaction_id, s.pay.available, s.ev.plugged, s.session && s.session.limit_paise].join('|');
+  const tariff = `<p class="tariff">Tariff <b>${inr(s.tariff_paise)}</b> per kWh + ${s.gst_pct}% GST</p>`;
+  if (s.state === 'available') {
+    if (last !== key) screen.innerHTML = `
+      <div class="hero-icon">${ICON.plug}</div><h1>Plug in your vehicle</h1>
+      <p class="sub">Connect the CCS2 cable to your car.<br>Charging up to 50 kW.</p>${tariff}
+      <button class="btn btn-link" id="plug">Simulate: connect a vehicle</button>`;
+    $('plug').onclick = () => post('/api/ev', { action: 'plug' });
+  } else if (s.state === 'preparing') {
+    if (last !== key) screen.innerHTML = `
+      <div id="veh" style="width:100%"></div><h1 style="font-size:24px">How would you like to pay?</h1>
+      <button class="btn btn-go" id="go">${ICON.nfc} TAP RFID CARD</button>
+      ${s.pay.available && s.pay.qr_url ? `<div class="or">OR</div><div class="qr"><img src="${s.pay.qr_url}" alt="QR code"><div>
+        <b>Scan to pay by phone</b><span>Prepaid with the SecureCharge app. You pay only for what you use.</span></div></div>`
+        : '<p class="sub" style="font-size:13px">App payments unavailable: operator payment service offline.</p>'}${tariff}`;
+    $('veh').innerHTML = vehicleRow(s.ev);
+    $('go').onclick = () => post('/api/start');
+  } else if (s.state === 'authorizing' || s.state === 'stopping') {
+    if (last !== key) screen.innerHTML = `<div class="spinner"></div>
+      <h1>${s.state === 'authorizing' ? 'Authorizing' : 'Finishing session'}</h1><p class="sub" id="wait"></p><div id="ban" style="width:100%"></div>`;
+    const app = s.session && s.session.source === 'app';
+    $('wait').textContent = s.state === 'authorizing'
+      ? (app ? 'Payment confirmed in the app. Starting...' : 'Card RFID-7G3K21 read. Contacting the operator...')
+      : 'Sending the final meter reading to the operator...';
+    $('ban').innerHTML = banner(s);
+  } else if (s.state === 'charging') {
+    const ss = s.session, ev = s.ev, circ = 2 * Math.PI * 100;
+    if (last !== key) screen.innerHTML = `
+      <div class="ring"><div class="pulse"></div>
+        <svg viewBox="0 0 230 230"><defs><linearGradient id="grad" x1="0" x2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs>
+          <circle class="track" cx="115" cy="115" r="100" fill="none" stroke-width="15"/>
+          <circle class="bar" id="bar" cx="115" cy="115" r="100" fill="none" stroke-width="15" stroke-dasharray="${circ}" stroke-dashoffset="${circ}"/></svg>
+        <div class="center"><div class="soc" id="soc"></div><div class="unit">battery &middot; target <span id="target"></span>%</div><div class="kwh" id="kwh"></div></div></div>
+      <div class="facts"><div class="fact"><b id="pw"></b><span>Power</span></div><div class="fact"><b id="tm"></b><span>Time</span></div><div class="fact"><b id="cost"></b><span>Cost + GST</span></div></div>
+      <div id="limit" class="limit"></div><div id="ban" style="width:100%"></div>
+      <button class="btn btn-stop" id="stop">${ICON.stop} STOP CHARGING</button>
+      <p class="sub" style="font-size:12.5px">Session #<span id="tx"></span> &middot; <span id="who"></span> &middot; meter at 60&times; speed</p>`;
+    $('bar').style.strokeDashoffset = circ * (1 - ev.soc_pct / 100);
+    $('soc').textContent = Math.floor(ev.soc_pct) + '%';
+    $('target').textContent = ev.target_pct;
+    $('kwh').textContent = kwh(ss.energy_wh) + ' kWh delivered';
+    $('pw').textContent = s.power_kw.toFixed(1) + ' kW';
+    $('tm').textContent = clock(ss.virtual_seconds);
+    $('cost').textContent = inr(ss.total_paise);
+    $('tx').textContent = ss.transaction_id ?? '-';
+    $('who').textContent = ss.source === 'app' ? 'paid in app' : 'card ' + ss.id_tag;
+    $('limit').innerHTML = ss.limit_paise ? `Prepaid ${inr(ss.limit_paise)} &middot; used ${inr(ss.total_paise)}<div class="bar"><i style="width:${Math.min(100, ss.total_paise / ss.limit_paise * 100)}%"></i></div>` : '';
+    $('ban').innerHTML = banner(s) || (s.message ? `<div class="banner amber">${ICON.warn}<div>${s.message}</div></div>` : '');
+    $('stop').onclick = () => post('/api/stop');
+  } else if (s.state === 'done') {
+    const r = s.receipt;
+    if (last !== key) screen.innerHTML = `
+      <div class="receipt"><h2>Charging receipt</h2><div class="amount">${inr(r.total_paise)}</div>
+        <dl><dt>Energy</dt><dd>${kwh(r.energy_wh)} kWh</dd><dt>Energy charge</dt><dd>${inr(r.cost_paise)}</dd>
+        <dt>GST ${s.gst_pct}%</dt><dd>${inr(r.gst_paise)}</dd><dt>Battery</dt><dd>${Math.round(r.soc_start)}% &rarr; ${Math.round(r.soc_end)}%</dd>
+        <dt>Session</dt><dd>#${r.transaction_id}</dd><dt>Payment</dt><dd>${r.source === 'app' ? 'App, ' + r.order : 'Card ' + r.id_tag}</dd>
+        <dt>Ended</dt><dd>${r.reason}</dd><dt>Finished</dt><dd>${r.finished}</dd></dl>
+        <div class="confirm">${ICON.check}<span>Operator confirmed the session ${r.mode === 'secure'
+          ? 'over an <b>SC2-authenticated</b> link' : 'over a <b>legacy MD5</b> link'}.${r.source === 'app' ? ' Final amount is settled in the app.' : ''}</span></div></div>
+      <button class="btn btn-ghost" id="new">New session</button>`;
+    $('new').onclick = () => post('/api/reset');
+  } else {
+    if (last !== key) screen.innerHTML = `<div class="hero-icon">${ICON.error}</div><h1>Session not started</h1>
+      <p class="sub" id="msg"></p><button class="btn btn-ghost" id="retry">Back</button>`;
+    $('msg').textContent = s.message || 'Something went wrong.';
+    $('retry').onclick = () => post('/api/reset');
+  }
+  last = key;
+}
+
+async function tick() {
+  if (busy) return;
+  try { render(await (await fetch('/api/state', { cache: 'no-store' })).json()); misses = 0; }
+  catch (e) { if (++misses >= 5) $('linktext').textContent = 'Charger controller not responding'; }
+}
+setInterval(tick, 400); tick();
+
+$('gear').onclick = async () => {
+  const s = await (await fetch('/api/state')).json();
+  document.querySelectorAll('input[name=mode]').forEach((r) => { r.checked = r.value === s.mode; });
+  $('legacyurl').value = s.legacy_url; $('seterr').textContent = '';
+  $('settings').showModal();
+};
+$('cancel').onclick = () => $('settings').close();
+$('save').onclick = async () => {
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  const r = await post('/api/settings', { mode, legacy_url: $('legacyurl').value });
+  if (r.ok) $('settings').close(); else $('seterr').textContent = r.error;
+};
+</script>
+</body>
+</html>

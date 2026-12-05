@@ -1,0 +1,29 @@
+# Installed by deploy/pi/showcase-gateway.sh. Showcase charger screen (simulated meter; no real charger).
+# Serves http://<pi>:8080 and drives OCPP 1.6 sessions through the local gateway.
+[Unit]
+Description=SecureCharge showcase charger screen
+After=network-online.target securecharge-gateway.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=securecharge
+Group=securecharge
+EnvironmentFile=/etc/securecharge/kiosk.env
+WorkingDirectory=/opt/securecharge
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ExecStart=/opt/securecharge/.venv/bin/python -m showcase.charger_kiosk --port 8080 --state /var/lib/securecharge-kiosk/kiosk.json --legacy-url ${SC_KIOSK_LEGACY_URL} --operator-url ${SC_KIOSK_OPERATOR_URL} --keys /etc/securecharge/keys.json
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+StateDirectory=securecharge-kiosk
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

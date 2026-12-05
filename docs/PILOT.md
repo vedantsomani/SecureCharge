@@ -144,11 +144,11 @@ larger limit. Do not silently remove limits or discard pending records.
 
 ## Move from lab pilot to real charging hardware
 
-The systemd templates under `deploy/` provide isolated service users and writable
-state directories; they have not been executed on this Windows host. Install and
-verify them on the Pi/backend, supply actual certificate paths/hostname, set secret
-permissions, monitor disk space and certificate expiry, and use reliable storage
-plus a UPS. SQLite durability assumes the OS/filesystem/storage honor sync requests.
+`sudo bash deploy/pi/install.sh` installs the gateway, backend and dashboard as
+hardened systemd services, provisions keys and lab certificates with restricted
+permissions, and runs `securecharge selftest` against them; see
+[the Raspberry Pi guide](RASPBERRY_PI.md). On a real deployment, also monitor disk
+space and certificate expiry and use reliable storage plus a UPS. SQLite durability assumes the OS/filesystem/storage honor sync requests.
 
 Before a public charging deployment, validate the specific charger and vendor
 adapter, provision/revoke certificates and keys, establish clock synchronization,

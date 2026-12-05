@@ -60,6 +60,26 @@ a network adversary cannot remove a tag to make an enrolled charger eligible for
 legacy fallback, including during a concurrent enrollment or after restart.
 An un-enrolled charger in monitor/warn remains vulnerable by explicit policy.
 
+## In-band carrier (SC2-DT) argument
+
+The DataTransfer carries the SC2 tag of the bare CALL, and the upgraded CSMS
+rebuilds exactly the envelope the outer carrier would have sent, so the
+authentication, replay and enrollment arguments above apply unchanged. Pairing
+adds three rules: a tag is stored only under the receiving charger's identity
+and the uniqueId it names; a later CALL with any other uniqueId finds no tag and
+takes the unsigned path (refused once enrolled); pending tags are bounded and
+evicted oldest first, so a flood of tags can delay but not forge acceptance. The
+DataTransfer reply is never evidence of verification. An unmodified CSMS gains no
+protection from SC2-DT; it only keeps working.
+
+## Hash choice argument
+
+A hash change closes collision and secret-prefix extension risks only where the
+digest itself is trusted (pinned, or delivered under a signature). It never closes
+recomputation: anyone can hash an edited message. `riskanalysis.matrix()` makes
+this explicit per inventory row. SHA3-256 closes one more row than SHA-256 (the
+secret-prefix construction); SC2 uses HMAC, which is not extendable with either.
+
 ## What tests do and do not establish
 
 Known-answer vectors check primitive implementation usage. Generated mutations
@@ -101,5 +121,5 @@ metrology and complete OCPP compliance are out of scope. Byte limits reduce pars
 resource abuse but do not constitute a complete denial-of-service defense.
 
 For any publication, state these assumptions next to the security claims and
-identify the collision format as a synthetic model. Do not claim an exploit of
+identify the collision formats (MVR-128, MVR-2, FWC-1, LCFG-1) as synthetic models. Do not claim an exploit of
 a named vendor, arbitrary JSON collision generation, or production readiness.

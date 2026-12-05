@@ -12,7 +12,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--no-dashboard", action="store_true")
     args = parser.parse_args()
-    for command in ("collision-lab", "demo", "network-demo"):
+    for command in ("ps-check", "targeted", "length-extension", "demo", "network-demo"):
         subprocess.run([sys.executable, "-m", "securecharge", command], cwd=root, check=True)
     if not args.no_dashboard:
         return subprocess.call(

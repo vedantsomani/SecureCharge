@@ -1,0 +1,14 @@
+board: Raspberry Pi 4 Model B Rev 1.4
+os: Debian GNU/Linux 13 (trixie)
+kernel: 6.18.65+rpt-rpi-v8
+python: 3.13.5 OpenSSL 3.5.9 29 Sep 2026
+governor: ondemand
+ram: 7.6Gi
+cpu features: fp asimd evtstrm crc32 cpuid
+services: active active active (idle, running during measurement)
+run 01 before: temp=39.9'C throttled=0x0 load=0.45
+run 01 after:  temp=46.7'C throttled=0x0 secs=82
+run 02 before: temp=46.7'C throttled=0x0 load=0.86
+run 02 after:  temp=46.2'C throttled=0x0 secs=82
+run 03 before: temp=45.7'C throttled=0x0 load=0.97
+run 03 after:  temp=45.2'C throttled=0x0 secs=82

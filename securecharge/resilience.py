@@ -9,6 +9,7 @@ from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed
 from .blackbox import BlackBox, JournalError
 from .gateway import MigrationGateway
+from .indicator import Indicator
 from .legacy import add_legacy_integrity
 from .messages import OcppCall
 from .serialization import parse_json
@@ -18,12 +19,21 @@ logger = logging.getLogger(__name__)
 
 class Forwarder:
     def __init__(
-        self, journal: BlackBox, gateway: MigrationGateway, upstream: str, tls=None, *, retry_min=0.5, retry_max=30
+        self,
+        journal: BlackBox,
+        gateway: MigrationGateway,
+        upstream: str,
+        tls=None,
+        *,
+        retry_min=0.5,
+        retry_max=30,
+        indicator: Indicator | None = None,
     ):
         if retry_min <= 0 or retry_max < retry_min:
             raise ValueError("invalid retry interval")
         self.journal, self.gateway, self.upstream, self.tls = journal, gateway, upstream.rstrip("/"), tls
         self.retry_min, self.retry_max = retry_min, retry_max
+        self.indicator = indicator or Indicator()
         self.wake = asyncio.Event()
         self.last_error = None
         self.attempts = 0
@@ -67,10 +77,12 @@ class Forwarder:
                 if await self.deliver_one():
                     delay = self.retry_min
                     continue
+                self.indicator.waiting(False)
                 await self.wake.wait()
             except (OSError, TimeoutError, ConnectionClosed) as exc:
                 # Never retry malformed or unauthenticated receipts. Those are fatal.
                 self.last_error = type(exc).__name__
+                self.indicator.waiting(True)
                 logger.warning("upstream unavailable (%s); request remains in custody", self.last_error)
                 try:
                     await asyncio.wait_for(self.wake.wait(), delay + random.SystemRandom().uniform(0, delay / 4))

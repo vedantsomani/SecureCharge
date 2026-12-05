@@ -1,0 +1,48 @@
+
+==> Installing system packages
+Hit:1 http://archive.raspberrypi.com/debian trixie InRelease
+Hit:2 http://deb.debian.org/debian trixie InRelease
+Hit:3 http://deb.debian.org/debian trixie-updates InRelease
+Hit:4 http://deb.debian.org/debian-security trixie-security InRelease
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+python3 is already the newest version (3.13.5-1).
+python3-venv is already the newest version (3.13.5-1).
+python3-pip is already the newest version (25.1.1+dfsg-1+rpt1).
+rsync is already the newest version (3.5.0+ds1-0+deb13u2).
+sqlite3 is already the newest version (3.46.1-7+deb13u2).
+0 upgraded, 0 newly installed, 0 to remove and 16 not upgraded.
+
+==> Creating service account securecharge
+
+==> Copying SecureCharge to /opt/securecharge
+
+==> Creating Python environment (this takes a while on first install)
+
+==> Provisioning keys and certificates in /etc/securecharge
+keeping existing /etc/securecharge/keys.json
+keeping existing certificates in /etc/securecharge/pki (use --renew-certs to replace them)
+
+==> Installing systemd services
+
+==> Waiting for services
+  running  securecharge-backend.service
+  running  securecharge-gateway.service
+  running  securecharge-dashboard.service
+
+==> Running the deployment self-test
+SecureCharge self-test for CP-01 against wss://localhost:9000
+  [PASS] gateway_round_trip   CALLRESULT via gateway and backend
+  [PASS] signed_accepted      accepted; reply authenticated
+  [PASS] replay_rejected      refused with REPLAY
+  [PASS] altered_rejected     refused with BAD_TAG
+  [PASS] unsigned_rejected    connection closed by backend (code 1008)
+All checks passed.
+
+==> Done
+Dashboard:   http://10.213.57.249:8501   (also http://vedant.local:8501)
+Self-test:   sudo /opt/securecharge/deploy/pi/selftest.sh
+Charger sim: cd /opt/securecharge && .venv/bin/python -m securecharge charger-demo --pause-before-stop 20
+Logs:        journalctl -u 'securecharge-*' -f
